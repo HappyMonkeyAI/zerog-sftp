@@ -1,3 +1,5 @@
+import { isWindowsLocalPath, localPathLabel } from './local-paths.js';
+
 export type FavouritePlace =
   | { kind: 'local' }
   | { kind: 'remote'; target: string };
@@ -23,13 +25,18 @@ function cleanPath(path: unknown, place: 'local' | 'remote'): string {
   const value = path.trim();
   if (!value || value.length > 4096 || /[\0\r\n]/.test(value)) return '';
   if (place === 'remote') return value.replace(/\/{2,}/g, '/').replace(/\/+$/, '') || '/';
+  // POSIX paths keep their forward slashes; Windows paths are normalized to backslashes.
+  if (!isWindowsLocalPath(value)) return value.replace(/\/{2,}/g, '/').replace(/\/+$/, '') || '/';
   const collapsed = value.replace(/[\\/]+/g, '\\');
   if (/^[A-Za-z]:\\?$/.test(collapsed)) return `${collapsed.slice(0, 1)}:\\`;
   return collapsed.replace(/\\+$/, '') || collapsed;
 }
 
 function samePath(left: string, right: string, place: 'local' | 'remote'): boolean {
-  return place === 'local' ? left.toLowerCase() === right.toLowerCase() : left === right;
+  if (place === 'remote') return left === right;
+  // Windows drives are case-insensitive; POSIX paths are case-sensitive.
+  const windowsLike = isWindowsLocalPath(left) || isWindowsLocalPath(right);
+  return windowsLike ? left.toLowerCase() === right.toLowerCase() : left === right;
 }
 
 function normalizeEntry(value: unknown): FavouriteDirectory | undefined {
@@ -107,8 +114,7 @@ export function canOpenFavourite(favourite: FavouriteDirectory, remoteTarget: st
 }
 
 export function favouriteLabel(favourite: FavouriteDirectory): string {
-  if (favourite.path === '/' || /^[A-Za-z]:\\$/.test(favourite.path)) return favourite.path;
-  return favourite.path.split(/[\\/]/).filter(Boolean).at(-1) ?? favourite.path;
+  return localPathLabel(favourite.path);
 }
 
 export function favouritePlaceLabel(favourite: FavouriteDirectory): string {

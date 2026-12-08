@@ -5,13 +5,14 @@ import { profileTarget, type SshProfile } from '../shared/ssh.js';
 import { FavouritesControl } from './favourites-control.js';
 import { EMPTY_FAVOURITES, findFavourite, removeFavourite, toggleFavourite, type FavouriteDirectory, type FavouritePlace, type StoredFavouriteFile } from '../shared/favourites.js';
 import { shouldPrompt, type UpdateState } from '../shared/update.js';
+import { localBreadcrumbs, localChildPath, localParentPath } from '../shared/local-paths.js';
 import { UpdateControl } from './update-control.js';
 import { UpdatePrompt } from './update-prompt.js';
 import { loadStoredUpdateSettings, storeUpdateSettings, type UpdateSettings } from './update-settings.js';
 import './styles.css';
 
 const THUMB_EXTENSIONS = new Set(['jpg','jpeg','png','gif','webp','bmp','ico']);
-function fileExtension(name: string): string { const base = name.split(/[\/]/).pop() ?? name; const dot = base.lastIndexOf('.'); if (dot <= 0 || dot === base.length - 1) return ''; return base.slice(dot + 1).toLowerCase(); }
+function fileExtension(name: string): string { const base = name.split(/[\\/]/).pop() ?? name; const dot = base.lastIndexOf('.'); if (dot <= 0 || dot === base.length - 1) return ''; return base.slice(dot + 1).toLowerCase(); }
 function isThumbnailCandidate(name: string, size: number, kind: 'file'|'directory'|'symlink'): boolean { if (kind !== 'file') return false; if (size <= 0 || size > 8 * 1024 * 1024) return false; return THUMB_EXTENSIONS.has(fileExtension(name)); }
 
 const MIN_VIEW_SCALE = 0.5;
@@ -42,15 +43,7 @@ function remoteBreadcrumbTargets(path: string): { label: string; path: string }[
 }
 
 function localBreadcrumbTargets(path: string): { label: string; path: string }[] {
-  const trimmed = path.replace(/[\\/]+$/, '') || path;
-  const parts = trimmed.split(/[\\/]/).filter(Boolean);
-  return parts.map((label, index) => {
-    if (/^[A-Za-z]:$/.test(parts[0])) {
-      if (index === 0) return { label, path: `${label}\\` };
-      return { label, path: `${parts[0]}\\${parts.slice(1, index + 1).join('\\')}` };
-    }
-    return { label, path: `/${parts.slice(0, index + 1).join('/')}` };
-  });
+  return localBreadcrumbs(path);
 }
 
 function isWindowsDriveLabel(label: string): boolean {
@@ -216,8 +209,7 @@ function endThumbBatch(scope: string, epoch: number): void {
 function resetThumbBatch(): void { thumbBatchKey = ''; thumbBatchPending = 0; thumbBatchDone = 0; publishThumbBatch(); }
 
 function listingChildPath(base: string, name: string): string {
-  if (!base) return name;
-  return `${base.replace(/[\\/]+$/, '')}/${name}`;
+  return localChildPath(base, name);
 }
 
 function EntryThumbnail(props: {
@@ -538,7 +530,7 @@ function PanelLocal({ listing, selected, showHidden, onSelect, onNavigate, onNav
           <div className="flex items-center space-x-1 text-xs font-mono bg-slate-900/80 px-2 py-1 rounded border border-slate-800/80 text-slate-300 flex-1 max-w-md truncate">
             {listing && localBreadcrumbTargets(listing.path).map((crumb, index, crumbs) => (
               <React.Fragment key={crumb.path}>
-                {index > 0 && <span className="text-slate-600">/</span>}
+                {index > 0 && crumbs[index - 1]?.label !== '/' && <span className="text-slate-600">/</span>}
                 {index === 0 && isWindowsDriveLabel(crumb.label) ? (
                   <span className="inline-flex items-center gap-0.5 max-w-[8rem]">
                     {index < crumbs.length - 1 ? (
@@ -919,9 +911,7 @@ function App() {
   }
 
   function localParent(path: string) {
-    const normalized = path.replace(/[\\/]$/, '');
-    const root = normalized.match(/^[A-Za-z]:[\\/]?$/) ? normalized.slice(0, 2) + '\\' : normalized.match(/^[\\/]\\?$/) ? normalized : normalized.replace(/[\\/][^\\/]*$/, '') || normalized;
-    return root;
+    return localParentPath(path);
   }
 
   function remoteParent(path: string) {
@@ -934,7 +924,7 @@ function App() {
   async function localNav(e: FileEntry) {
     if (!local) return;
     try {
-      setLocal(await window.sftp.listLocal(local.path.replace(/[\\/]$/, '') + '\\' + e.name));
+      setLocal(await window.sftp.listLocal(localChildPath(local.path, e.name)));
       setLocalSelected([]);
     } catch (e) {
       fail(e);
@@ -1081,7 +1071,7 @@ function App() {
     try {
       for (const [index, item] of items.entries()) {
         setStatus(`${direction === 'upload' ? 'Uploading' : 'Downloading'} ${index + 1}/${items.length}: ${item.name}`);
-        if (direction === 'upload') await window.sftp.upload(target, local.path + '\\' + item.name, remote.path, item.kind);
+        if (direction === 'upload') await window.sftp.upload(target, localChildPath(local.path, item.name), remote.path, item.kind);
         else await window.sftp.download(target, remote.path + '/' + item.name, local.path, item.kind);
       }
       setStatus(`${direction === 'upload' ? 'Uploaded' : 'Downloaded'} ${items.length} item${items.length === 1 ? '' : 's'}`);

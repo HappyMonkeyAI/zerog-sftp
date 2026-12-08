@@ -4,6 +4,7 @@ contextBridge.exposeInMainWorld('sftp', {
   listProfiles: () => ipcRenderer.invoke('profiles:list'),
   listLocal: (path) => ipcRenderer.invoke('local:list', path),
   listDrives: () => ipcRenderer.invoke('local:drives'),
+  platform: process.platform,
   listRemote: (target, path) => ipcRenderer.invoke('remote:list', target, path),
   loadFavourites: () => ipcRenderer.invoke('favourites:load'),
   saveFavourites: (file) => ipcRenderer.invoke('favourites:save', file),

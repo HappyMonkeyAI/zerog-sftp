@@ -2,6 +2,20 @@
 
 ## Current state
 
+- Cross-platform local filesystem support: Windows drive paths and POSIX paths
+  are both handled. Breadcrumbs, parent navigation, child joins, uploads and
+  local favourites use the separator the path already uses, and a leading `/`
+  crumb is shown on Linux. Local path validation is platform-aware (POSIX
+  filenames keep their legal backslashes and brackets).
+- Linux `sftp` discovery uses `/usr/bin/sftp`, `/usr/local/bin/sftp` or `PATH`
+  instead of Windows `System32\OpenSSH\sftp.exe` candidates.
+- Packaging: Linux AppImage and `.deb` targets added (`npm run dist:linux`),
+  Windows icon generator now also emits `build/icon.png`, native modules are
+  unpacked from the asar, and CI verifies on Windows and Ubuntu.
+- Verified on Deepin 25 in a Fedora toolbox container: profile discovery from a
+  container-local `~/.ssh/config`, connection to a local OpenSSH server, remote
+  listing, and the packaged AppImage all work.
+
 The renderer now supports:
 
 - Local and remote directory navigation.
@@ -29,11 +43,16 @@ The renderer now supports:
 `npm run ci` passes:
 
 - TypeScript typecheck passed.
-- Vitest: 7 test files, 42 tests passed.
+- Vitest: 8 test files, 48 tests passed.
 - Production Vite build passed.
-- `git diff --check` passed.
+- `npm run dist:linux` produced `ZeroGSFTP-0.3.0-x86_64.AppImage` and
+  `ZeroGSFTP-0.3.0-amd64.deb`; the AppImage connected to a test SFTP server.
 
-The favourites suite has 9 tests covering normalization, host scoping, and the JSON store. The update suite has 15 tests covering version comparison, release-link sanitization, notification policy, service behavior, and stored settings.
+The favourites suite has 10 tests covering normalization, host scoping, POSIX
+case sensitivity and the JSON store. The path helper suite has 5 tests covering
+Windows and POSIX joins, parents and breadcrumbs. The update suite has 15 tests
+covering version comparison, release-link sanitization, notification policy,
+service behavior, and stored settings.
 
 ## Remaining limitation
 
