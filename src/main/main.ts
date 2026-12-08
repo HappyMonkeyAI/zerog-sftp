@@ -1,7 +1,7 @@
 import { app, BrowserWindow, ipcMain, Menu, net, shell } from 'electron';
 import { spawn } from 'node:child_process';
 import { homedir } from 'node:os';
-import { readFile, readdir, mkdir, writeFile, stat, rename as renameFile, rm } from 'node:fs/promises';
+import { readFile, readdir, mkdir, writeFile, stat, rename as renameFile, rm, realpath } from 'node:fs/promises';
 import { join } from 'node:path';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -47,8 +47,24 @@ function safeLocalPath(path:unknown,label:string):string{
 }
 function quote(path:unknown,label:string):string{return `"${safePath(path,label)}"`;} function quoteLocal(path:unknown,label:string):string{return `"${safeLocalPath(path,label)}"`;}
 async function profiles():Promise<SshProfile[]>{try{return parseSshConfig(await readFile(join(homedir(),'.ssh','config'),'utf8'));}catch{return[];}}
+function localRoot():string{
+  const configured=process.env.ZEROG_LOCAL_HOME?.trim();
+  if(configured&&existsSync(configured))return configured;
+  return homedir();
+}
+async function resolveLocalDirectory(path?:string):Promise<string>{
+  const root=localRoot();
+  if(!path?.trim())return realpath(root);
+  let directory=path.trim();
+  if(directory==='~')return realpath(root);
+  if(directory.startsWith('~/')||directory.startsWith('~\\'))directory=join(root,directory.slice(2));
+  if(!directory.startsWith('/')&&!/^[A-Za-z]:[\\/]/.test(directory)){
+    throw new Error('Enter an absolute local path (for example /home/Stephen/Documents).');
+  }
+  return realpath(directory);
+}
 async function localList(path?:string):Promise<Listing>{
-  const directory=path||homedir();
+  const directory=await resolveLocalDirectory(path);
   const names=await readdir(directory,{withFileTypes:true});
   // Stat each entry independently. Windows roots contain protected files (hiberfil.sys,
   // pagefile.sys, DumpStack.log.tmp) that throw EPERM; one failure must not blank the pane.
@@ -192,7 +208,7 @@ function createWindow(){// Disable Electron's default File/Edit/View/etc. menu.
     Menu.setApplicationMenu(null);
     const iconPath=join(root,'build','icon.png');
     mainWindow=new BrowserWindow({width:1220,height:760,minWidth:900,minHeight:560,...(process.platform==='linux'&&existsSync(iconPath)?{icon:iconPath}:{}),webPreferences:{preload:join(root,'dist','main','preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true}});void mainWindow.loadFile(join(root,'dist','renderer','index.html'));}
-ipcMain.handle('profiles:list',profiles);ipcMain.handle('local:list',(_e,path?:unknown)=>localList(typeof path==='string'?path:undefined));ipcMain.handle('local:drives',()=>localDrives());ipcMain.handle('remote:list',(_e,target:unknown,path?:unknown)=>remoteList(validateTarget(target),typeof path==='string'?path:undefined));ipcMain.handle('favourites:load',()=>favouriteStore.load());ipcMain.handle('favourites:save',(_e,file:unknown)=>favouriteStore.save(file));ipcMain.handle('sftp:answer',(_e,answer:unknown)=>{if(typeof answer!=='string'||!activePty)throw new Error('No SFTP prompt is waiting.');activePty.write(answer.replace(/[\r\n]/g,'')+'\r');activePty.__promptKind=undefined;activePromptKind=undefined;});ipcMain.handle('sftp:cancel',()=>{if(!activePty)return false;activePty.kill();return true;});ipcMain.handle('remote:mkdir',(_e,target:unknown,path:unknown)=>remoteMutation(validateTarget(target),`mkdir ${quote(path,'Remote path')}`));ipcMain.handle('remote:rename',(_e,target:unknown,from:unknown,to:unknown)=>remoteMutation(validateTarget(target),`rename ${quote(from,'Remote path')} ${quote(to,'Remote path')}`));
+ipcMain.handle('profiles:list',profiles);ipcMain.handle('local:home',()=>localRoot());ipcMain.handle('local:list',(_e,path?:unknown)=>localList(typeof path==='string'?path:undefined));ipcMain.handle('local:drives',()=>localDrives());ipcMain.handle('remote:list',(_e,target:unknown,path?:unknown)=>remoteList(validateTarget(target),typeof path==='string'?path:undefined));ipcMain.handle('favourites:load',()=>favouriteStore.load());ipcMain.handle('favourites:save',(_e,file:unknown)=>favouriteStore.save(file));ipcMain.handle('sftp:answer',(_e,answer:unknown)=>{if(typeof answer!=='string'||!activePty)throw new Error('No SFTP prompt is waiting.');activePty.write(answer.replace(/[\r\n]/g,'')+'\r');activePty.__promptKind=undefined;activePromptKind=undefined;});ipcMain.handle('sftp:cancel',()=>{if(!activePty)return false;activePty.kill();return true;});ipcMain.handle('remote:mkdir',(_e,target:unknown,path:unknown)=>remoteMutation(validateTarget(target),`mkdir ${quote(path,'Remote path')}`));ipcMain.handle('remote:rename',(_e,target:unknown,from:unknown,to:unknown)=>remoteMutation(validateTarget(target),`rename ${quote(from,'Remote path')} ${quote(to,'Remote path')}`));
 ipcMain.handle('remote:remove',(_e,target:unknown,path:unknown,kind:unknown)=>remoteMutation(validateTarget(target),`${kind==='directory'?'rmdir':'rm'} ${quote(path,'Remote path')}`));ipcMain.handle('remote:upload',(_e,target:unknown,localPath:unknown,remoteDir:unknown,kind:unknown)=>upload(validateTarget(target),safeLocalPath(localPath,'Local path'),safePath(remoteDir,'Remote path'),kind==='directory'?'directory':'file'));ipcMain.handle('remote:download',(_e,target:unknown,remotePath:unknown,localDir:unknown,kind:unknown)=>download(validateTarget(target),safePath(remotePath,'Remote path'),safeLocalPath(localDir,'Local path'),kind==='directory'?'directory':'file'));ipcMain.handle('sftp:downloadThumbnail',(_e,target:unknown,remotePath:unknown,cacheDir:unknown,scope:unknown)=>downloadThumbnail(validateTarget(target),typeof remotePath==='string'?remotePath:'',typeof cacheDir==='string'?cacheDir:'',typeof scope==='string'?scope:''));ipcMain.handle('sftp:cancelThumbnails',(_e,scope:unknown)=>{if(typeof scope!=='string'||!scope||scope.length>4096)return false;const tracked=thumbSessions.get(scope);if(!tracked||tracked.size===0)return false;for(const child of tracked){try{child.kill();}catch{/* already gone */}}tracked.clear();return true;});ipcMain.handle('local:thumbnail',(_e,localPath:unknown)=>localThumbnail(typeof localPath==='string'?localPath:''));
 ipcMain.handle('updates:state',()=>updates.current());
 ipcMain.handle('updates:check',()=>updates.check());

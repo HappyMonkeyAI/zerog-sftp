@@ -109,6 +109,91 @@ function LocalDriveMenu({ currentRoot, onSelect }: { currentRoot: string; onSele
   );
 }
 
+function RefreshIcon({ className = 'w-3.5 h-3.5' }: { className?: string }) {
+  return (
+    <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
+    </svg>
+  );
+}
+
+function DirectoryPathBar({
+  path,
+  onNavigate,
+  pathInputLabel,
+  children,
+}: {
+  path: string;
+  onNavigate: (path: string) => void;
+  pathInputLabel: string;
+  children?: React.ReactNode;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(path);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setDraft(path);
+  }, [path]);
+
+  useEffect(() => {
+    if (!editing) return;
+    inputRef.current?.focus();
+    inputRef.current?.select();
+  }, [editing]);
+
+  const commit = () => {
+    const trimmed = draft.trim();
+    setEditing(false);
+    if (trimmed && trimmed !== path) onNavigate(trimmed);
+  };
+
+  if (editing) {
+    return (
+      <input
+        ref={inputRef}
+        type="text"
+        className="flex-1 min-w-0 text-xs font-mono bg-slate-950 px-2 py-1 rounded border border-blue-500/60 text-slate-100 focus:outline-none focus:ring-1 focus:ring-blue-500"
+        value={draft}
+        aria-label={pathInputLabel}
+        placeholder="/home/Stephen/Documents"
+        onChange={event => setDraft(event.target.value)}
+        onKeyDown={event => {
+          if (event.key === 'Enter') commit();
+          if (event.key === 'Escape') {
+            setDraft(path);
+            setEditing(false);
+          }
+        }}
+        onBlur={commit}
+      />
+    );
+  }
+
+  return (
+    <div className="flex items-center gap-1 flex-1 min-w-0">
+      <div
+        className="flex items-center space-x-1 text-xs font-mono bg-slate-900/80 px-2 py-1 rounded border border-slate-800/80 text-slate-300 flex-1 min-w-0 min-h-[1.75rem] overflow-hidden"
+        title={`${path}\nDouble-click or use the edit button to type or paste a path`}
+        onDoubleClick={() => setEditing(true)}
+      >
+        {children ?? <span className="truncate text-slate-200">{path}</span>}
+      </div>
+      <button
+        type="button"
+        className="p-1 rounded text-slate-500 hover:text-blue-300 hover:bg-slate-800/80 transition-colors flex-shrink-0"
+        title="Type or paste a path"
+        aria-label="Edit path"
+        onClick={() => setEditing(true)}
+      >
+        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path d="M11 4H6a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2v-5M18.5 2.5a2.121 2.121 0 113 3L12 15l-4 1 1-4 9.5-9.5z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
+        </svg>
+      </button>
+    </div>
+  );
+}
+
 // React registers wheel listeners as passive, so preventDefault() must come from a native listener.
 function useCtrlWheelZoom(scale: number, onChange: (next: number) => void, enabled = true) {
   const ref = useRef<HTMLDivElement>(null);
@@ -457,7 +542,7 @@ function FileRowRemote({ entry, selected, onSelect, onNavigate, showHidden, view
   );
 }
 
-function PanelLocal({ listing, selected, showHidden, onSelect, onNavigate, onNavigatePath, onUp, viewMode, viewScale, onViewScaleChange, favouritesControl }: {
+function PanelLocal({ listing, selected, showHidden, onSelect, onNavigate, onNavigatePath, onUp, onRefresh, onHome, homePath, viewMode, viewScale, onViewScaleChange, favouritesControl }: {
   listing: Listing | null;
   selected: FileEntry[];
   showHidden: boolean;
@@ -465,6 +550,9 @@ function PanelLocal({ listing, selected, showHidden, onSelect, onNavigate, onNav
   onNavigate: (e: FileEntry) => void;
   onNavigatePath: (path: string) => void;
   onUp: () => void;
+  onRefresh: () => void;
+  onHome: () => void;
+  homePath: string;
   viewMode: ListingViewMode;
   viewScale: number;
   onViewScaleChange: (scale: number) => void;
@@ -527,7 +615,11 @@ function PanelLocal({ listing, selected, showHidden, onSelect, onNavigate, onNav
           </span>
           {favouritesControl}
           <div className="h-3 w-[1px] bg-slate-700"></div>
-          <div className="flex items-center space-x-1 text-xs font-mono bg-slate-900/80 px-2 py-1 rounded border border-slate-800/80 text-slate-300 flex-1 max-w-md truncate">
+          <DirectoryPathBar
+            path={listing?.path ?? homePath}
+            onNavigate={onNavigatePath}
+            pathInputLabel="Local folder path"
+          >
             {listing && localBreadcrumbTargets(listing.path).map((crumb, index, crumbs) => (
               <React.Fragment key={crumb.path}>
                 {index > 0 && crumbs[index - 1]?.label !== '/' && <span className="text-slate-600">/</span>}
@@ -547,9 +639,15 @@ function PanelLocal({ listing, selected, showHidden, onSelect, onNavigate, onNav
                 )}
               </React.Fragment>
             ))}
-          </div>
+          </DirectoryPathBar>
         </div>
         <div className="flex items-center space-x-2 flex-shrink-0">
+          <button className="p-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors" title="Refresh local listing" onClick={onRefresh}>
+            <RefreshIcon />
+          </button>
+          <button className="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[10px] transition-colors disabled:opacity-40" title={homePath ? `Open ${homePath}` : 'Open home folder'} onClick={onHome} disabled={!homePath || listing?.path === homePath}>
+            Home
+          </button>
           <button className="p-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors" title="Go up to parent folder" onClick={onUp} disabled={!canGoUp}>
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 10l7-7m0 0l7 7m-7-7v18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
           </button>
@@ -624,7 +722,7 @@ function PanelLocal({ listing, selected, showHidden, onSelect, onNavigate, onNav
   );
 }
 
-function PanelRemote({ listing, selected, showHidden, onSelect, onNavigate, onNavigatePath, onUp, viewMode, viewScale, onViewScaleChange, target, favouritesControl }: {
+function PanelRemote({ listing, selected, showHidden, onSelect, onNavigate, onNavigatePath, onUp, onRefresh, viewMode, viewScale, onViewScaleChange, target, favouritesControl }: {
   listing: Listing | null;
   selected: FileEntry[];
   showHidden: boolean;
@@ -632,6 +730,7 @@ function PanelRemote({ listing, selected, showHidden, onSelect, onNavigate, onNa
   onNavigate: (e: FileEntry) => void;
   onNavigatePath: (path: string) => void;
   onUp: () => void;
+  onRefresh: () => void;
   viewMode: ListingViewMode;
   viewScale: number;
   onViewScaleChange: (scale: number) => void;
@@ -695,7 +794,11 @@ function PanelRemote({ listing, selected, showHidden, onSelect, onNavigate, onNa
           </span>
           {favouritesControl}
           <div className="h-3 w-[1px] bg-slate-700"></div>
-          <div className="flex items-center space-x-1 text-xs font-mono bg-slate-900/80 px-2 py-1 rounded border border-slate-800/80 text-slate-300 flex-1 max-w-md truncate">
+          <DirectoryPathBar
+            path={listing?.path ?? '/'}
+            onNavigate={onNavigatePath}
+            pathInputLabel="Remote folder path"
+          >
             {listing && remoteBreadcrumbTargets(listing.path).map((crumb, index, crumbs) => (
               <React.Fragment key={crumb.path}>
                 {index > 0 && <span className="text-slate-600">/</span>}
@@ -706,9 +809,12 @@ function PanelRemote({ listing, selected, showHidden, onSelect, onNavigate, onNa
                 )}
               </React.Fragment>
             ))}
-          </div>
+          </DirectoryPathBar>
         </div>
         <div className="flex items-center space-x-2 flex-shrink-0">
+          <button className="p-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors" title="Refresh remote listing" onClick={onRefresh}>
+            <RefreshIcon />
+          </button>
           <button className="p-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors" title="Go up to parent folder" onClick={onUp} disabled={!canGoUp}>
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 10l7-7m0 0l7 7m-7-7v18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
           </button>
@@ -834,6 +940,7 @@ function App() {
   const [remoteViewScale, setRemoteViewScale] = useState<number>(1);
   const [dialog, setDialog] = useState<{ kind: 'rename' | 'remove'; name: string; value: string; kind2: string } | null>(null);
   const [favourites, setFavourites] = useState<StoredFavouriteFile>(EMPTY_FAVOURITES);
+  const [localHome, setLocalHome] = useState('');
   const [update, setUpdate] = useState<UpdateState | null>(null);
   const [dismissedUpdate, setDismissedUpdate] = useState<string | null>(null);
   const [updateAsked, setUpdateAsked] = useState(false);
@@ -845,6 +952,7 @@ function App() {
       setProfiles(items);
       if (items[0]) setSelectedProfile(items[0].alias);
     });
+    void window.sftp.localHome().then(setLocalHome).catch(() => undefined);
     void window.sftp.listLocal().then(setLocal).catch(e => setError(String((e as Error).message ?? e)));
     void window.sftp.loadFavourites().then(setFavourites).catch(e => setError(String((e as Error).message ?? e)));
   }, []);
@@ -1212,7 +1320,7 @@ function App() {
               <input checked={showHidden} className="rounded border-slate-700 bg-slate-800 text-blue-600 focus:ring-0 focus:ring-offset-0 w-3.5 h-3.5" type="checkbox" onChange={e => setShowHidden(e.target.checked)} />
               <span className="text-xs">Show hidden files</span>
             </label>
-            <button className="p-1 rounded hover:bg-slate-800 text-slate-400 hover:text-slate-200 transition-colors" title="Refresh directories" onClick={async () => { await refreshLocal(); await refreshRemote(); }}>
+            <button className="p-1 rounded hover:bg-slate-800 text-slate-400 hover:text-slate-200 transition-colors" title="Refresh local and remote listings" onClick={async () => { await refreshLocal(); await refreshRemote(); }}>
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
             </button>
           </div>
@@ -1271,6 +1379,9 @@ function App() {
             onNavigate={e => void localNav(e)}
             onNavigatePath={path => void localGo(path)}
             onUp={() => void localUp()}
+            onRefresh={() => void refreshLocal()}
+            onHome={() => { if (localHome) void localGo(localHome); }}
+            homePath={localHome}
             viewMode={localViewMode}
             viewScale={localViewScale}
             onViewScaleChange={setLocalViewScale}
@@ -1305,6 +1416,7 @@ function App() {
             onNavigate={e => void remoteNav(e)}
             onNavigatePath={path => void remoteGo(path)}
             onUp={() => void remoteUp()}
+            onRefresh={() => void refreshRemote()}
             viewMode={remoteViewMode}
             viewScale={remoteViewScale}
             onViewScaleChange={setRemoteViewScale}
