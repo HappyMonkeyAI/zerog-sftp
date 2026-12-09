@@ -44,7 +44,7 @@ describe('favourites model', () => {
         { id: 'a', path: 'C:\\Work\\Site', place: 'local', added: now.toISOString() },
         { id: 'c', path: '/var/www', place: 'remote', target: 'user@example.com', added: now.toISOString() },
         { id: 'd', path: '/var/www', place: 'remote', target: 'other@example.com', added: now.toISOString() },
-        { id: 'h', path: '\\tmp', place: 'local', added: now.toISOString() },
+        { id: 'h', path: '/tmp', place: 'local', added: now.toISOString() },
       ],
     });
   });
@@ -79,6 +79,19 @@ describe('favourites model', () => {
     file = toggleFavourite(file, serverA, '/srv', options('a'));
     file = toggleFavourite(file, serverB, '/srv', options('b'));
     expect(file.favourites.map(favourite => canOpenFavourite(favourite, serverA.target))).toEqual([true, true, false]);
+  });
+
+  it('keeps POSIX local paths as written and compares them case-sensitively', () => {
+    const file = toggleFavourite(EMPTY_FAVOURITES, local, '/home/steve/Projects/', options('posix'));
+    expect(file.favourites).toEqual([
+      { id: 'posix', path: '/home/steve/Projects', place: 'local', added: now.toISOString() },
+    ]);
+    // Linux filesystems are case-sensitive: a different case is a different folder.
+    expect(toggleFavourite(file, local, '/home/steve/projects', options('other')).favourites).toHaveLength(2);
+    // Exact duplicate toggles off again.
+    expect(toggleFavourite(file, local, '/home/steve/Projects', options('again'))).toEqual(EMPTY_FAVOURITES);
+    expect(favouriteLabel({ id: 'x', path: '/home/steve/Projects', added: now.toISOString(), place: 'local' })).toBe('Projects');
+    expect(favouriteLabel({ id: 'y', path: '/', added: now.toISOString(), place: 'local' })).toBe('/');
   });
 
   it('derives a display label from the last path segment', () => {

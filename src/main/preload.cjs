@@ -2,8 +2,11 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('sftp', {
   listProfiles: () => ipcRenderer.invoke('profiles:list'),
+  localHome: () => ipcRenderer.invoke('local:home'),
   listLocal: (path) => ipcRenderer.invoke('local:list', path),
+  mkdirLocal: (path) => ipcRenderer.invoke('local:mkdir', path),
   listDrives: () => ipcRenderer.invoke('local:drives'),
+  platform: process.platform,
   listRemote: (target, path) => ipcRenderer.invoke('remote:list', target, path),
   loadFavourites: () => ipcRenderer.invoke('favourites:load'),
   saveFavourites: (file) => ipcRenderer.invoke('favourites:save', file),

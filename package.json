@@ -1,7 +1,7 @@
 {
   "name": "zerog-sftp",
-  "version": "0.2.2",
-  "description": "Standalone SFTP file transfer client for Windows and OpenSSH",
+  "version": "0.3.0",
+  "description": "Standalone SFTP file transfer client for Windows, Linux and OpenSSH",
   "type": "module",
   "main": "dist/main/main.js",
   "bin": {
@@ -13,6 +13,7 @@
     "dist/shared",
     "LICENSE",
     "README.md",
+    "build/icon.png",
     "scripts/patch-node-pty.mjs"
   ],
   "publishConfig": {
@@ -32,6 +33,7 @@
     "icon": "python scripts/generate-icon.py",
     "dist:dir": "npm run build && npm run icon && electron-builder --win dir --x64 --publish never",
     "dist:portable": "npm run build && npm run icon && electron-builder --win portable --x64 --publish never",
+    "dist:linux": "npm run build && npm run icon && electron-builder --linux AppImage deb --x64 --publish never",
     "ci": "npm run typecheck && npm test && npm run build",
     "prepublishOnly": "npm run build",
     "postinstall": "node scripts/patch-node-pty.mjs"
@@ -87,7 +89,49 @@
       ],
       "icon": "build/icon.ico",
       "signAndEditExecutable": true
-    }
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "category": "Network",
+      "icon": "build/icon.png",
+      "maintainer": "Stephen Phillips <SPhillips1337@users.noreply.github.com>",
+      "artifactName": "ZeroGSFTP-${version}-${arch}.${ext}",
+      "desktop": {
+        "entry": {
+          "Name": "ZeroG SFTP"
+        }
+      }
+    },
+    "deb": {
+      "depends": [
+        "libgtk-3-0",
+        "libnotify4",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "libatspi2.0-0",
+        "libsecret-1-0",
+        "libgbm1",
+        "libasound2 | libasound2t64"
+      ]
+    },
+    "asarUnpack": [
+      "node_modules/node-pty/**"
+    ]
   },
   "devDependencies": {
     "@types/node": "^24.13.3",
