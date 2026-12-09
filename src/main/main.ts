@@ -1,8 +1,9 @@
 import { app, BrowserWindow, ipcMain, Menu, net, shell } from 'electron';
 import { spawn } from 'node:child_process';
 import { homedir } from 'node:os';
-import { readFile, readdir, mkdir, writeFile, stat, rename as renameFile, rm, realpath } from 'node:fs/promises';
-import { join } from 'node:path';
+import { readFile, readdir, mkdir, writeFile, stat, lstat, readlink, access, rename as renameFile, rm, realpath } from 'node:fs/promises';
+import { constants as fsConstants } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
@@ -52,24 +53,80 @@ function localRoot():string{
   if(configured&&existsSync(configured))return configured;
   return homedir();
 }
-async function resolveLocalDirectory(path?:string):Promise<string>{
-  const root=localRoot();
-  if(!path?.trim())return realpath(root);
+const TOOLBOX_HOST_BRIDGE='/run/host';
+function expandLocalPath(path:string|undefined,root:string):string{
+  if(!path?.trim())return root;
   let directory=path.trim();
-  if(directory==='~')return realpath(root);
+  if(directory==='~')return root;
   if(directory.startsWith('~/')||directory.startsWith('~\\'))directory=join(root,directory.slice(2));
   if(!directory.startsWith('/')&&!/^[A-Za-z]:[\\/]/.test(directory)){
     throw new Error('Enter an absolute local path (for example /home/Stephen/Documents).');
   }
-  return realpath(directory);
+  return directory;
+}
+async function pathIsReadable(directory:string):Promise<boolean>{
+  try{
+    await access(directory,fsConstants.R_OK);
+    return true;
+  }catch{
+    return false;
+  }
+}
+async function followSymlinksToReachablePath(path:string):Promise<string|undefined>{
+  const roots=[path];
+  if(path.startsWith('/')&&existsSync(TOOLBOX_HOST_BRIDGE))roots.push(`${TOOLBOX_HOST_BRIDGE}${path}`);
+  for(const start of roots){
+    let current=start;
+    for(let depth=0;depth<40;depth+=1){
+      if(await pathIsReadable(current))return current;
+      let link:string;
+      try{
+        const info=await lstat(current);
+        if(!info.isSymbolicLink())break;
+        link=await readlink(current);
+      }catch{
+        break;
+      }
+      current=link.startsWith('/')?link:join(dirname(current),link);
+      if(link.startsWith('/')&&existsSync(TOOLBOX_HOST_BRIDGE)&&!(await pathIsReadable(current))){
+        const bridged=`${TOOLBOX_HOST_BRIDGE}${current}`;
+        if(await pathIsReadable(bridged))current=bridged;
+      }
+    }
+  }
+  return undefined;
+}
+async function resolveLocalPath(directory:string):Promise<string>{
+  try{
+    return await realpath(directory);
+  }catch{
+    const reachable=await followSymlinksToReachablePath(directory);
+    if(reachable){
+      try{return await realpath(reachable);}catch{return reachable;}
+    }
+    throw new Error(`Local path does not exist or is not reachable: ${directory}`);
+  }
+}
+async function localEntryKind(directory:string,name:string,item:{isSymbolicLink():boolean;isDirectory():boolean}):Promise<Kind>{
+  if(item.isSymbolicLink()){
+    try{
+      const info=await stat(join(directory,name));
+      if(info.isDirectory())return 'directory';
+      if(info.isFile())return 'file';
+    }catch{/* keep symlink */}
+    return 'symlink';
+  }
+  return item.isDirectory()?'directory':'file';
 }
 async function localList(path?:string):Promise<Listing>{
-  const directory=await resolveLocalDirectory(path);
+  const root=localRoot();
+  const logical=expandLocalPath(path,root);
+  const directory=await resolveLocalPath(logical);
   const names=await readdir(directory,{withFileTypes:true});
   // Stat each entry independently. Windows roots contain protected files (hiberfil.sys,
   // pagefile.sys, DumpStack.log.tmp) that throw EPERM; one failure must not blank the pane.
   const entries=await Promise.all(names.map(async item=>{
-    const kind:Kind=item.isSymbolicLink()?'symlink':item.isDirectory()?'directory':'file';
+    const kind=await localEntryKind(directory,item.name,item);
     try{
       const info=await stat(join(directory,item.name));
       return{name:item.name,kind,size:info.size,modified:info.mtime.toISOString()}as Entry;
@@ -77,7 +134,7 @@ async function localList(path?:string):Promise<Listing>{
       return{name:item.name,kind,size:0}as Entry;
     }
   }));
-  return{path:directory,entries:entries.sort((a,b)=>Number(b.kind==='directory')-Number(a.kind==='directory')||a.name.localeCompare(b.name,undefined,{sensitivity:'base'}))};
+  return{path:logical,entries:entries.sort((a,b)=>Number(b.kind==='directory')-Number(a.kind==='directory')||a.name.localeCompare(b.name,undefined,{sensitivity:'base'}))};
 }
 function localDrives():string[]{
   if(process.platform!=='win32')return['/'];
