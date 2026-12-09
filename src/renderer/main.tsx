@@ -33,6 +33,35 @@ function SymlinkIcon({ className = 'w-4 h-4', style }: { className?: string; sty
   );
 }
 
+type EntrySortKey = 'name' | 'modified' | 'size';
+type EntrySort = { key: EntrySortKey; direction: 1 | -1 };
+
+function sortFileEntries(entries: FileEntry[], sort: EntrySort): FileEntry[] {
+  return entries.slice().sort((a, b) => {
+    const directoryOrder = (a.kind === 'directory' ? 0 : 1) - (b.kind === 'directory' ? 0 : 1);
+    if (sort.key === 'name') {
+      if (directoryOrder) return sort.direction * directoryOrder;
+      return sort.direction * a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
+    }
+    if (sort.key === 'size') {
+      if (directoryOrder) return sort.direction * directoryOrder;
+      const bySize = a.size - b.size;
+      return sort.direction * (bySize || a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+    }
+    const byDate = (a.modified ?? '').localeCompare(b.modified ?? '');
+    return sort.direction * (byDate || a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+  });
+}
+
+function SortGlyph({ active, direction }: { active: boolean; direction: 1 | -1 }) {
+  return (
+    <span className="inline-flex flex-col -space-y-1 ml-0.5 align-middle">
+      <svg className={`w-3 h-3 ${active && direction === 1 ? 'text-blue-400' : 'text-slate-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 15l7-7 7 7" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" /></svg>
+      <svg className={`w-3 h-3 ${active && direction === -1 ? 'text-blue-400' : 'text-slate-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" /></svg>
+    </span>
+  );
+}
+
 function remoteBreadcrumbTargets(path: string): { label: string; path: string }[] {
   const absolute = path.startsWith('/');
   const parts = path.split('/').filter(Boolean);
@@ -558,7 +587,7 @@ function PanelLocal({ listing, selected, showHidden, onSelect, onNavigate, onNav
   onViewScaleChange: (scale: number) => void;
   favouritesControl: React.ReactNode;
 }) {
-  const [sort, setSort] = useState<{ key: 'name' | 'modified'; direction: 1 | -1 }>({ key: 'name', direction: 1 });
+  const [sort, setSort] = useState<EntrySort>({ key: 'name', direction: 1 });
   const [anchor, setAnchor] = useState('');
   // Leaving a directory abandons its thumbnails so they stop downloading in the background.
   useEffect(() => {
@@ -575,18 +604,11 @@ function PanelLocal({ listing, selected, showHidden, onSelect, onNavigate, onNav
   const labelSize = Math.round(12 * Math.min(viewScale, 1.6));
 
   const entries = useMemo(() => {
-    return listing?.entries.filter(entry => showHidden || !isHidden(entry.name)).slice().sort((a, b) => {
-      if (sort.key === 'name') {
-        const directoryOrder = (a.kind === 'directory' ? 0 : 1) - (b.kind === 'directory' ? 0 : 1);
-        if (directoryOrder) return sort.direction * directoryOrder;
-        return sort.direction * a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
-      }
-      const dateOrder = (a.modified ?? '').localeCompare(b.modified ?? '');
-      return dateOrder ? sort.direction * dateOrder : a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
-    });
+    const filtered = listing?.entries.filter(entry => showHidden || !isHidden(entry.name)) ?? [];
+    return sortFileEntries(filtered, sort);
   }, [listing, sort, showHidden]);
 
-  const toggle = (key: 'name' | 'modified') => setSort(current => current.key === key ? { key, direction: current.direction === 1 ? -1 : 1 } : { key, direction: 1 });
+  const toggle = (key: EntrySortKey) => setSort(current => current.key === key ? { key, direction: current.direction === 1 ? -1 : 1 } : { key, direction: 1 });
 
   const select = (entry: FileEntry, event: React.MouseEvent) => {
     if (event.shiftKey && entries) {
@@ -658,11 +680,16 @@ function PanelLocal({ listing, selected, showHidden, onSelect, onNavigate, onNav
           <div className="grid grid-cols-12 bg-app-base/70 text-[11px] font-medium text-slate-400 px-3 py-1.5 border-b border-app-border select-none">
             <div className="col-span-6 flex items-center space-x-1 cursor-pointer hover:text-slate-200" onClick={() => toggle('name')}>
               <span>Name</span>
-              <svg className={`w-3 h-3 ${sort.key === 'name' && sort.direction === 1 ? 'text-blue-400' : 'text-slate-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 15l7-7 7 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
-              <svg className={`w-3 h-3 ${sort.key === 'name' && sort.direction === -1 ? 'text-blue-400' : 'text-slate-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+              <SortGlyph active={sort.key === 'name'} direction={sort.direction} />
             </div>
-            <div className="col-span-2 text-right">Size</div>
-            <div className="col-span-4 text-right pr-2">Date Modified</div>
+            <div className="col-span-2 text-right flex items-center justify-end cursor-pointer hover:text-slate-200" onClick={() => toggle('size')}>
+              <span>Size</span>
+              <SortGlyph active={sort.key === 'size'} direction={sort.direction} />
+            </div>
+            <div className="col-span-4 text-right pr-2 flex items-center justify-end cursor-pointer hover:text-slate-200" onClick={() => toggle('modified')}>
+              <span>Date Modified</span>
+              <SortGlyph active={sort.key === 'modified'} direction={sort.direction} />
+            </div>
           </div>
           <div className="flex-1 overflow-y-auto divide-y divide-slate-800/30 font-mono text-xs">
             {canGoUp && (
@@ -737,7 +764,7 @@ function PanelRemote({ listing, selected, showHidden, onSelect, onNavigate, onNa
   target: string;
   favouritesControl: React.ReactNode;
 }) {
-  const [sort, setSort] = useState<{ key: 'name' | 'modified'; direction: 1 | -1 }>({ key: 'name', direction: 1 });
+  const [sort, setSort] = useState<EntrySort>({ key: 'name', direction: 1 });
   const [anchor, setAnchor] = useState('');
   // Leaving a directory abandons its thumbnails so they stop downloading in the background.
   useEffect(() => {
@@ -754,18 +781,11 @@ function PanelRemote({ listing, selected, showHidden, onSelect, onNavigate, onNa
   const labelSize = Math.round(12 * Math.min(viewScale, 1.6));
 
   const entries = useMemo(() => {
-    return listing?.entries.filter(entry => showHidden || !isHidden(entry.name)).slice().sort((a, b) => {
-      if (sort.key === 'name') {
-        const directoryOrder = (a.kind === 'directory' ? 0 : 1) - (b.kind === 'directory' ? 0 : 1);
-        if (directoryOrder) return sort.direction * directoryOrder;
-        return sort.direction * a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
-      }
-      const dateOrder = (a.modified ?? '').localeCompare(b.modified ?? '');
-      return dateOrder ? sort.direction * dateOrder : a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
-    });
+    const filtered = listing?.entries.filter(entry => showHidden || !isHidden(entry.name)) ?? [];
+    return sortFileEntries(filtered, sort);
   }, [listing, sort, showHidden]);
 
-  const toggle = (key: 'name' | 'modified') => setSort(current => current.key === key ? { key, direction: current.direction === 1 ? -1 : 1 } : { key, direction: 1 });
+  const toggle = (key: EntrySortKey) => setSort(current => current.key === key ? { key, direction: current.direction === 1 ? -1 : 1 } : { key, direction: 1 });
 
   const select = (entry: FileEntry, event: React.MouseEvent) => {
     if (event.shiftKey && entries) {
@@ -825,12 +845,17 @@ function PanelRemote({ listing, selected, showHidden, onSelect, onNavigate, onNa
           <div className="grid grid-cols-12 bg-app-base/70 text-[11px] font-medium text-slate-400 px-3 py-1.5 border-b border-app-border select-none">
             <div className="col-span-5 flex items-center space-x-1 cursor-pointer hover:text-slate-200" onClick={() => toggle('name')}>
               <span>Name</span>
-              <svg className={`w-3 h-3 ${sort.key === 'name' && sort.direction === 1 ? 'text-blue-400' : 'text-slate-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 15l7-7 7 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
-              <svg className={`w-3 h-3 ${sort.key === 'name' && sort.direction === -1 ? 'text-blue-400' : 'text-slate-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+              <SortGlyph active={sort.key === 'name'} direction={sort.direction} />
             </div>
-            <div className="col-span-2 text-right">Size</div>
+            <div className="col-span-2 text-right flex items-center justify-end cursor-pointer hover:text-slate-200" onClick={() => toggle('size')}>
+              <span>Size</span>
+              <SortGlyph active={sort.key === 'size'} direction={sort.direction} />
+            </div>
             <div className="col-span-2 text-center">Perms</div>
-            <div className="col-span-3 text-right pr-2">Date Modified</div>
+            <div className="col-span-3 text-right pr-2 flex items-center justify-end cursor-pointer hover:text-slate-200" onClick={() => toggle('modified')}>
+              <span>Date Modified</span>
+              <SortGlyph active={sort.key === 'modified'} direction={sort.direction} />
+            </div>
           </div>
           <div className="flex-1 overflow-y-auto divide-y divide-slate-800/30 font-mono text-xs">
             {canGoUp && (
