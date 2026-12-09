@@ -28,10 +28,25 @@ export default {
             3: 'var(--text-3)',
             4: 'var(--text-4)',
           },
-          line: 'var(--line-2)',
+          surface: {
+            0: 'var(--surface-0)',
+            1: 'var(--surface-1)',
+            2: 'var(--surface-2)',
+            3: 'var(--surface-3)',
+            4: 'var(--surface-4)',
+          },
+          line: {
+            1: 'var(--line-1)',
+            2: 'var(--line-2)',
+            3: 'var(--line-3)',
+          },
           accent: 'var(--blue)',
           green: 'var(--green)',
           red: 'var(--red)',
+          yellow: 'var(--yellow)',
+          cyan: 'var(--cyan)',
+          teal: 'var(--teal)',
+          icon: 'var(--icon)',
         }
       },
       fontFamily: {

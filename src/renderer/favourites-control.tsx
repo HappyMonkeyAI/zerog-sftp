@@ -49,17 +49,17 @@ export function FavouritesControl({
     <li key={favourite.id} className="flex items-center group">
       <button
         type="button"
-        className="min-w-0 flex-1 px-3 py-1.5 text-left hover:bg-slate-800 disabled:hover:bg-transparent disabled:cursor-not-allowed"
+        className="min-w-0 flex-1 px-3 py-1.5 text-left hover:bg-app-cardActive disabled:hover:bg-transparent disabled:cursor-not-allowed"
         disabled={!!blocked}
         title={blocked ?? `${favouritePlaceLabel(favourite)} · ${favourite.path}`}
         onClick={() => { onJump(favourite); setOpen(false); }}
       >
-        <span className="block truncate text-xs text-slate-200 group-hover:text-blue-200">{favouriteLabel(favourite)}</span>
-        <span className="block truncate font-mono text-[10px] text-slate-500">{favouritePlaceLabel(favourite)} · {favourite.path}</span>
+        <span className="block truncate text-xs text-theme-fg-1 group-hover:text-theme-accent">{favouriteLabel(favourite)}</span>
+        <span className="block truncate font-mono text-[10px] text-theme-fg-4">{favouritePlaceLabel(favourite)} · {favourite.path}</span>
       </button>
       <button
         type="button"
-        className="mx-1 rounded p-1 text-slate-500 opacity-0 transition-opacity hover:bg-rose-900/40 hover:text-rose-300 group-hover:opacity-100"
+        className="mx-1 rounded p-1 text-theme-fg-4 opacity-0 transition-opacity hover:bg-theme-red/15 hover:text-theme-red group-hover:opacity-100"
         title={`Remove ${favourite.path} from favourites`}
         aria-label={`Remove ${favourite.path} from favourites`}
         onClick={() => onRemove(favourite)}
@@ -73,7 +73,7 @@ export function FavouritesControl({
     <div className="relative inline-flex" ref={rootRef}>
       <button
         type="button"
-        className={`rounded border transition-colors ${starred ? 'border-amber-500/50 bg-amber-900/20 text-amber-300' : 'border-slate-700 bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-amber-300'} p-1 disabled:cursor-not-allowed disabled:opacity-40`}
+        className={`rounded border transition-colors ${starred ? 'border-theme-yellow/50 bg-theme-yellow/10 text-theme-yellow' : 'border-app-border bg-app-cardActive text-theme-fg-3 hover:bg-app-cardActive hover:text-theme-yellow'} p-1 disabled:cursor-not-allowed disabled:opacity-40`}
         title={starred ? 'Remove this folder from favourites' : 'Add this folder to favourites'}
         aria-label={starred ? 'Remove this folder from favourites' : 'Add this folder to favourites'}
         aria-pressed={starred}
@@ -84,7 +84,7 @@ export function FavouritesControl({
       </button>
       <button
         type="button"
-        className={`ml-1 rounded border transition-colors ${open ? 'border-blue-500/60 bg-blue-900/30 text-blue-200' : 'border-slate-700 bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-blue-300'} p-1`}
+        className={`ml-1 rounded border transition-colors ${open ? 'border-theme-accent/60 bg-app-selected text-theme-accent' : 'border-app-border bg-app-cardActive text-theme-fg-3 hover:bg-app-cardActive hover:text-theme-accent'} p-1`}
         title={`Favourite directories (${favourites.favourites.length})`}
         aria-label="Favourite directories"
         aria-haspopup="menu"
@@ -96,11 +96,11 @@ export function FavouritesControl({
       {open && (
         <div className="absolute right-0 top-full z-50 mt-1 w-80 rounded-md border border-app-border bg-app-card py-1 shadow-xl" role="menu" aria-label="Favourite directories">
           {!favourites.favourites.length && (
-            <p className="px-3 py-2 text-xs text-slate-500">No favourites yet. Use the star beside a directory path.</p>
+            <p className="px-3 py-2 text-xs text-theme-fg-4">No favourites yet. Use the star beside a directory path.</p>
           )}
-          {here.length > 0 && <p className="px-3 pb-1 pt-1.5 text-[10px] font-semibold uppercase tracking-wide text-slate-500">Open now</p>}
+          {here.length > 0 && <p className="px-3 pb-1 pt-1.5 text-[10px] font-semibold uppercase tracking-wide text-theme-fg-4">Open now</p>}
           {here.map(favourite => row(favourite, null))}
-          {elsewhere.length > 0 && <p className="px-3 pb-1 pt-1.5 text-[10px] font-semibold uppercase tracking-wide text-slate-500">Not connected</p>}
+          {elsewhere.length > 0 && <p className="px-3 pb-1 pt-1.5 text-[10px] font-semibold uppercase tracking-wide text-theme-fg-4">Not connected</p>}
           {elsewhere.map(favourite => row(favourite, `Connect to ${favourite.target} before opening this favourite.`))}
         </div>
       )}

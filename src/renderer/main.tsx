@@ -26,10 +26,10 @@ function clampViewScale(value: number): number { return Math.min(MAX_VIEW_SCALE,
 function SymlinkIcon({ className = 'w-4 h-4', style }: { className?: string; style?: React.CSSProperties }) {
   return (
     <span className={`relative inline-flex flex-shrink-0 ${className}`} style={style} title="Symbolic link" aria-label="Symbolic link">
-      <svg className="w-full h-full text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <svg className="w-full h-full text-theme-fg-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
       </svg>
-      <svg className="absolute -right-0.5 -bottom-0.5 w-[55%] h-[55%] text-cyan-400 drop-shadow-[0_0_1px_rgba(15,23,42,1)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <svg className="absolute -right-0.5 -bottom-0.5 w-[55%] h-[55%] text-theme-cyan drop-shadow-[0_0_1px_var(--surface-0)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" />
       </svg>
     </span>
@@ -59,8 +59,8 @@ function sortFileEntries(entries: FileEntry[], sort: EntrySort): FileEntry[] {
 function SortGlyph({ active, direction }: { active: boolean; direction: 1 | -1 }) {
   return (
     <span className="inline-flex flex-col -space-y-1 ml-0.5 align-middle">
-      <svg className={`w-3 h-3 ${active && direction === 1 ? 'text-blue-400' : 'text-slate-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 15l7-7 7 7" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" /></svg>
-      <svg className={`w-3 h-3 ${active && direction === -1 ? 'text-blue-400' : 'text-slate-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" /></svg>
+      <svg className={`w-3 h-3 ${active && direction === 1 ? 'text-theme-accent' : 'text-theme-fg-4'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 15l7-7 7 7" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" /></svg>
+      <svg className={`w-3 h-3 ${active && direction === -1 ? 'text-theme-accent' : 'text-theme-fg-4'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" /></svg>
     </span>
   );
 }
@@ -108,7 +108,7 @@ function LocalDriveMenu({ currentRoot, onSelect }: { currentRoot: string; onSele
     <div className="relative inline-flex" ref={rootRef}>
       <button
         type="button"
-        className="p-0.5 rounded text-slate-500 hover:text-blue-300 hover:bg-slate-800/80 transition-colors"
+        className="p-0.5 rounded text-theme-fg-4 hover:text-theme-accent hover:bg-app-cardActive/80 transition-colors"
         title="Change drive"
         aria-label="Change drive"
         aria-haspopup="listbox"
@@ -120,14 +120,14 @@ function LocalDriveMenu({ currentRoot, onSelect }: { currentRoot: string; onSele
       {open && (
         <ul className="absolute left-0 top-full mt-1 z-50 min-w-[4.5rem] max-h-56 overflow-y-auto rounded-md border border-app-border bg-app-card shadow-xl py-1" role="listbox">
           {drives.length === 0 ? (
-            <li className="px-3 py-1.5 text-[11px] text-slate-500">No drives</li>
+            <li className="px-3 py-1.5 text-[11px] text-theme-fg-4">No drives</li>
           ) : drives.map(drive => {
             const active = drive.replace(/[\\/]+$/, '').toUpperCase() + '\\' === normalizedCurrent;
             return (
               <li key={drive} role="option" aria-selected={active}>
                 <button
                   type="button"
-                  className={`w-full text-left px-3 py-1 text-[11px] font-mono transition-colors ${active ? 'bg-blue-900/40 text-blue-200' : 'text-slate-300 hover:bg-slate-800 hover:text-blue-200'}`}
+                  className={`w-full text-left px-3 py-1 text-[11px] font-mono transition-colors ${active ? 'bg-app-selected text-theme-accent' : 'text-theme-fg-2 hover:bg-app-cardActive hover:text-theme-accent'}`}
                   onClick={() => { onSelect(drive); setOpen(false); }}
                 >
                   {drive.replace(/\\$/, '')}
@@ -185,7 +185,7 @@ function DirectoryPathBar({
       <input
         ref={inputRef}
         type="text"
-        className="flex-1 min-w-0 text-xs font-mono bg-slate-950 px-2 py-1 rounded border border-blue-500/60 text-slate-100 focus:outline-none focus:ring-1 focus:ring-blue-500"
+        className="flex-1 min-w-0 text-xs font-mono bg-app-base px-2 py-1 rounded border border-theme-accent/60 text-theme-fg-1 focus:outline-none focus:ring-1 focus:ring-theme-accent"
         value={draft}
         aria-label={pathInputLabel}
         placeholder="/home/Stephen/Documents"
@@ -205,15 +205,15 @@ function DirectoryPathBar({
   return (
     <div className="flex items-center gap-1 flex-1 min-w-0">
       <div
-        className="flex items-center space-x-1 text-xs font-mono bg-slate-900/80 px-2 py-1 rounded border border-slate-800/80 text-slate-300 flex-1 min-w-0 min-h-[1.75rem] overflow-hidden"
+        className="flex items-center space-x-1 text-xs font-mono bg-app-card/80 px-2 py-1 rounded border border-app-borderSubtle/80 text-theme-fg-2 flex-1 min-w-0 min-h-[1.75rem] overflow-hidden"
         title={`${path}\nDouble-click or use the edit button to type or paste a path`}
         onDoubleClick={() => setEditing(true)}
       >
-        {children ?? <span className="truncate text-slate-200">{path}</span>}
+        {children ?? <span className="truncate text-theme-fg-1">{path}</span>}
       </div>
       <button
         type="button"
-        className="p-1 rounded text-slate-500 hover:text-blue-300 hover:bg-slate-800/80 transition-colors flex-shrink-0"
+        className="p-1 rounded text-theme-fg-4 hover:text-theme-accent hover:bg-app-cardActive/80 transition-colors flex-shrink-0"
         title="Type or paste a path"
         aria-label="Edit path"
         onClick={() => setEditing(true)}
@@ -394,7 +394,7 @@ function EntryThumbnail(props: {
   }
   return (
     <span className="tile-fallback" style={{ width: edge, height: edge }}>
-      <svg className="w-full h-full text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
+      <svg className="w-full h-full text-theme-fg-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
     </span>
   );
 }
@@ -439,7 +439,7 @@ function ViewModeToggle({ mode, onChange }: { mode: ListingViewMode; onChange: (
       {options.map(option => (
         <button
           key={option.mode}
-          className={`p-1 rounded ${mode === option.mode ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-700'}`}
+          className={`p-1 rounded ${mode === option.mode ? 'bg-theme-accent text-white' : 'text-theme-fg-2 hover:bg-app-cardActive'}`}
           title={option.label}
           aria-label={option.label}
           aria-pressed={mode === option.mode}
@@ -470,36 +470,36 @@ function FileRowLocal({ entry, selected, onSelect, onNavigate, showHidden, viewM
   };
 
   const icon = entry.name === '..' ? (
-    <svg className="w-4 h-4 text-blue-400/80 group-hover:text-blue-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+    <svg className="w-4 h-4 text-theme-accent/80 group-hover:text-theme-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
   ) : entry.kind === 'directory' ? (
-    <svg className="w-4 h-4 text-amber-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"></path></svg>
+    <svg className="w-4 h-4 text-theme-yellow flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"></path></svg>
   ) : entry.kind === 'symlink' ? (
     <SymlinkIcon />
   ) : entry.name.endsWith('.json') || entry.name.includes('config') ? (
-    <svg className="w-4 h-4 text-yellow-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+    <svg className="w-4 h-4 text-theme-yellow flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
   ) : entry.name.endsWith('.pub') || entry.name.includes('ed25519') || entry.name.includes('rsa') ? (
-    <svg className="w-4 h-4 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+    <svg className="w-4 h-4 text-theme-green flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
   ) : (
-    <svg className="w-4 h-4 text-slate-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+    <svg className="w-4 h-4 text-theme-fg-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
   );
 
   return (
-    <div className={`grid grid-cols-12 px-3 py-1.5 items-center hover:bg-app-rowHover cursor-pointer group ${isSelected ? 'bg-blue-900/30 border-l-2 border-blue-500 hover:bg-blue-900/40' : ''}`} onClick={handleClick} onDoubleClick={handleDoubleClick}>
+    <div className={`grid grid-cols-12 px-3 py-1.5 items-center hover:bg-app-rowHover cursor-pointer group ${isSelected ? 'row-selected' : ''}`} onClick={handleClick} onDoubleClick={handleDoubleClick}>
       <div className="col-span-6 flex items-center space-x-2 truncate">
         <input
-          className="rounded border-slate-700 bg-slate-900 text-blue-600 w-3 h-3"
+          className="field-checkbox"
           type="checkbox"
           checked={isSelected}
           onChange={(e) => { e.stopPropagation(); onSelect(entry, e as any); }}
           onClick={(e) => e.stopPropagation()}
         />
         {icon}
-        <span className={`text-slate-200 group-hover:text-blue-300 font-sans truncate ${isSelected ? 'text-blue-200 font-medium' : ''}`}>{entry.name}</span>
+        <span className={`text-theme-fg-1 group-hover:text-theme-accent font-sans truncate ${isSelected ? 'text-theme-accent font-medium' : ''}`}>{entry.name}</span>
       </div>
-      <div className="col-span-2 text-right text-slate-500 text-[11px]">
+      <div className="col-span-2 text-right text-theme-fg-4 text-[11px]">
         {entry.kind === 'directory' || entry.name === '..' ? 'Folder' : entry.kind === 'symlink' ? 'Link' : entry.size ? `${entry.size} B` : '—'}
       </div>
-      <div className="col-span-4 text-right text-slate-400 text-[11px]">
+      <div className="col-span-4 text-right text-theme-fg-3 text-[11px]">
         {entry.modified ? new Date(entry.modified).toLocaleString() : (entry.name === '..' ? 'Parent Directory' : '')}
       </div>
     </div>
@@ -524,23 +524,23 @@ function FileRowRemote({ entry, selected, onSelect, onNavigate, showHidden, view
   };
 
   const icon = entry.name === '..' ? (
-    <svg className="w-4 h-4 text-emerald-400/80 group-hover:text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+    <svg className="w-4 h-4 text-theme-green/80 group-hover:text-theme-green" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
   ) : entry.kind === 'directory' ? (
-    <svg className="w-4 h-4 text-amber-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"></path></svg>
+    <svg className="w-4 h-4 text-theme-yellow flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"></path></svg>
   ) : entry.kind === 'symlink' ? (
     <SymlinkIcon />
   ) : entry.name === 'Dockerfile' ? (
-    <svg className="w-4 h-4 text-cyan-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+    <svg className="w-4 h-4 text-theme-cyan flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
   ) : entry.name.endsWith('.yml') || entry.name.endsWith('.yaml') ? (
-    <svg className="w-4 h-4 text-rose-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+    <svg className="w-4 h-4 text-theme-red flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
   ) : entry.name.endsWith('.js') || entry.name.endsWith('.bundle.js') ? (
-    <svg className="w-4 h-4 text-yellow-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+    <svg className="w-4 h-4 text-theme-yellow flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
   ) : entry.name.endsWith('.tar.gz') || entry.name.endsWith('.zip') ? (
     <svg className="w-4 h-4 text-purple-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
   ) : entry.name.startsWith('.') ? (
-    <svg className="w-4 h-4 text-slate-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+    <svg className="w-4 h-4 text-theme-fg-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
   ) : (
-    <svg className="w-4 h-4 text-slate-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+    <svg className="w-4 h-4 text-theme-fg-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
   );
 
   const perms = entry.mode
@@ -549,25 +549,25 @@ function FileRowRemote({ entry, selected, onSelect, onNavigate, showHidden, view
       : 'rw-r--r--');
 
   return (
-    <div className={`grid grid-cols-12 px-3 py-1.5 items-center hover:bg-app-rowHover cursor-pointer group ${isSelected ? 'bg-blue-900/30 border-l-2 border-blue-500 hover:bg-blue-900/40' : ''} ${entry.name.startsWith('.') ? 'bg-slate-900/40' : ''}`} onClick={handleClick} onDoubleClick={handleDoubleClick}>
+    <div className={`grid grid-cols-12 px-3 py-1.5 items-center hover:bg-app-rowHover cursor-pointer group ${isSelected ? 'row-selected' : ''} ${entry.name.startsWith('.') ? 'bg-app-card/40' : ''}`} onClick={handleClick} onDoubleClick={handleDoubleClick}>
       <div className="col-span-5 flex items-center space-x-2 truncate">
         <input
-          className="rounded border-slate-700 bg-slate-900 text-blue-600 w-3 h-3"
+          className="field-checkbox"
           type="checkbox"
           checked={isSelected}
           onChange={(e) => { e.stopPropagation(); onSelect(entry, e as any); }}
           onClick={(e) => e.stopPropagation()}
         />
         {icon}
-        <span className={`text-slate-200 group-hover:text-emerald-300 font-sans truncate ${isSelected ? 'text-blue-200 font-medium' : ''}`}>{entry.name}</span>
+        <span className={`text-theme-fg-1 group-hover:text-theme-green font-sans truncate ${isSelected ? 'text-theme-accent font-medium' : ''}`}>{entry.name}</span>
       </div>
-      <div className="col-span-2 text-right text-slate-500 text-[11px]">
+      <div className="col-span-2 text-right text-theme-fg-4 text-[11px]">
         {entry.kind === 'directory' || entry.name === '..' ? 'Folder' : entry.kind === 'symlink' ? 'Link' : entry.size ? `${entry.size} B` : '—'}
       </div>
-      <div className="col-span-2 text-center text-slate-400 text-[11px]">
+      <div className="col-span-2 text-center text-theme-fg-3 text-[11px]">
         {perms}
       </div>
-      <div className="col-span-3 text-right text-slate-400 text-[11px]">
+      <div className="col-span-3 text-right text-theme-fg-3 text-[11px]">
         {entry.modified ? new Date(entry.modified).toLocaleString() : (entry.name === '..' ? 'Parent Directory' : '')}
       </div>
     </div>
@@ -634,12 +634,12 @@ function PanelLocal({ listing, selected, showHidden, onSelect, onNavigate, onNav
     <div ref={zoomRef} className="flex-1 flex flex-col bg-app-surface rounded-lg border border-app-border shadow-lg overflow-hidden">
       <div className="bg-app-card px-3 py-2 border-b border-app-border flex items-center justify-between flex-shrink-0">
         <div className="flex items-center space-x-2 min-w-0 flex-1">
-          <span className="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
-            <svg className="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+          <span className="text-xs font-semibold text-theme-fg-1 flex items-center gap-1.5">
+            <svg className="w-4 h-4 text-theme-fg-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
             Local
           </span>
           {favouritesControl}
-          <div className="h-3 w-[1px] bg-slate-700"></div>
+          <div className="h-3 w-[1px] bg-app-border"></div>
           <DirectoryPathBar
             path={listing?.path ?? homePath}
             onNavigate={onNavigatePath}
@@ -647,54 +647,54 @@ function PanelLocal({ listing, selected, showHidden, onSelect, onNavigate, onNav
           >
             {listing && localBreadcrumbTargets(listing.path).map((crumb, index, crumbs) => (
               <React.Fragment key={crumb.path}>
-                {index > 0 && crumbs[index - 1]?.label !== '/' && <span className="text-slate-600">/</span>}
+                {index > 0 && crumbs[index - 1]?.label !== '/' && <span className="text-theme-fg-4">/</span>}
                 {index === 0 && isWindowsDriveLabel(crumb.label) ? (
                   <span className="inline-flex items-center gap-0.5 max-w-[8rem]">
                     {index < crumbs.length - 1 ? (
-                      <button type="button" className="hover:text-blue-300 hover:underline truncate" title={crumb.path} onClick={() => onNavigatePath(crumb.path)}>{crumb.label}</button>
+                      <button type="button" className="hover:text-theme-accent hover:underline truncate" title={crumb.path} onClick={() => onNavigatePath(crumb.path)}>{crumb.label}</button>
                     ) : (
-                      <span className="text-slate-200 truncate" title={crumb.path}>{crumb.label}</span>
+                      <span className="text-theme-fg-1 truncate" title={crumb.path}>{crumb.label}</span>
                     )}
                     <LocalDriveMenu currentRoot={crumb.path} onSelect={onNavigatePath} />
                   </span>
                 ) : index < crumbs.length - 1 ? (
-                  <button type="button" className="hover:text-blue-300 hover:underline truncate max-w-[7rem]" title={crumb.path} onClick={() => onNavigatePath(crumb.path)}>{crumb.label}</button>
+                  <button type="button" className="hover:text-theme-accent hover:underline truncate max-w-[7rem]" title={crumb.path} onClick={() => onNavigatePath(crumb.path)}>{crumb.label}</button>
                 ) : (
-                  <span className="text-slate-200 truncate max-w-[7rem]" title={crumb.path}>{crumb.label}</span>
+                  <span className="text-theme-fg-1 truncate max-w-[7rem]" title={crumb.path}>{crumb.label}</span>
                 )}
               </React.Fragment>
             ))}
           </DirectoryPathBar>
         </div>
         <div className="flex items-center space-x-2 flex-shrink-0">
-          <button className="p-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors" title="Refresh local listing" onClick={onRefresh}>
+          <button className="btn-pane-tool" title="Refresh local listing" onClick={onRefresh}>
             <RefreshIcon />
           </button>
-          <button className="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[10px] transition-colors disabled:opacity-40" title={homePath ? `Open ${homePath}` : 'Open home folder'} onClick={onHome} disabled={!homePath || listing?.path === homePath}>
+          <button className="btn-pane-tool px-1.5 py-0.5 text-[10px] disabled:opacity-40" title={homePath ? `Open ${homePath}` : 'Open home folder'} onClick={onHome} disabled={!homePath || listing?.path === homePath}>
             Home
           </button>
-          <button className="p-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors" title="Go up to parent folder" onClick={onUp} disabled={!canGoUp}>
+          <button className="btn-pane-tool" title="Go up to parent folder" onClick={onUp} disabled={!canGoUp}>
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 10l7-7m0 0l7 7m-7-7v18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
           </button>
         </div>
       </div>
       {viewMode === 'details' && (
         <>
-          <div className="grid grid-cols-12 bg-app-base/70 text-[11px] font-medium text-slate-400 px-3 py-1.5 border-b border-app-border select-none">
-            <div className="col-span-6 flex items-center space-x-1 cursor-pointer hover:text-slate-200" onClick={() => toggle('name')}>
+          <div className="grid grid-cols-12 bg-app-base/70 text-[11px] font-medium text-theme-fg-3 px-3 py-1.5 border-b border-app-border select-none">
+            <div className="col-span-6 flex items-center space-x-1 cursor-pointer hover:text-theme-fg-1" onClick={() => toggle('name')}>
               <span>Name</span>
               <SortGlyph active={sort.key === 'name'} direction={sort.direction} />
             </div>
-            <div className="col-span-2 text-right flex items-center justify-end cursor-pointer hover:text-slate-200" onClick={() => toggle('size')}>
+            <div className="col-span-2 text-right flex items-center justify-end cursor-pointer hover:text-theme-fg-1" onClick={() => toggle('size')}>
               <span>Size</span>
               <SortGlyph active={sort.key === 'size'} direction={sort.direction} />
             </div>
-            <div className="col-span-4 text-right pr-2 flex items-center justify-end cursor-pointer hover:text-slate-200" onClick={() => toggle('modified')}>
+            <div className="col-span-4 text-right pr-2 flex items-center justify-end cursor-pointer hover:text-theme-fg-1" onClick={() => toggle('modified')}>
               <span>Date Modified</span>
               <SortGlyph active={sort.key === 'modified'} direction={sort.direction} />
             </div>
           </div>
-          <div className="flex-1 overflow-y-auto divide-y divide-slate-800/30 font-mono text-xs">
+          <div className="flex-1 overflow-y-auto divide-y divide-app-borderSubtle/30 font-mono text-xs">
             {canGoUp && (
               <FileRowLocal entry={{ name: '..', kind: 'directory', modified: '' } as FileEntry} selected={selected} onSelect={select} onNavigate={onNavigate} showHidden={showHidden} viewMode={viewMode} viewScale={viewScale} />
             )}
@@ -706,20 +706,20 @@ function PanelLocal({ listing, selected, showHidden, onSelect, onNavigate, onNav
         <div className="flex-1 overflow-y-auto p-3 grid content-start gap-2" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${iconTileMin}px, 1fr))` }}>
           {canGoUp && (
             <div className="flex flex-col items-center p-2 rounded hover:bg-app-rowHover cursor-pointer group" onDoubleClick={() => onNavigate({ name: '..', kind: 'directory', modified: '' } as FileEntry)}>
-              <svg className="text-blue-400/80 group-hover:text-blue-300 mb-1" style={{ width: iconEdge, height: iconEdge }} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
-              <span className="text-slate-200 group-hover:text-blue-300 text-center truncate w-full" style={{ fontSize: labelSize }}>..</span>
+              <svg className="text-theme-accent/80 group-hover:text-theme-accent mb-1" style={{ width: iconEdge, height: iconEdge }} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+              <span className="text-theme-fg-1 group-hover:text-theme-accent text-center truncate w-full" style={{ fontSize: labelSize }}>..</span>
             </div>
           )}
           {entries?.map(e => (
             <div key={e.name} className="flex flex-col items-center p-2 rounded hover:bg-app-rowHover cursor-pointer group" onClick={(ev) => select(e, ev as any)} onDoubleClick={() => onNavigate(e)}>
               {e.kind === 'directory' ? (
-                <svg className="text-amber-400 mb-1" style={{ width: iconEdge, height: iconEdge }} fill="currentColor" viewBox="0 0 20 20"><path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"></path></svg>
+                <svg className="text-theme-yellow mb-1" style={{ width: iconEdge, height: iconEdge }} fill="currentColor" viewBox="0 0 20 20"><path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"></path></svg>
               ) : e.kind === 'symlink' ? (
                 <SymlinkIcon className="mb-1" style={{ width: iconEdge, height: iconEdge }} />
               ) : (
-                <svg className="text-slate-400 mb-1" style={{ width: iconEdge, height: iconEdge }} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+                <svg className="text-theme-fg-3 mb-1" style={{ width: iconEdge, height: iconEdge }} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
               )}
-              <span className={`text-slate-200 group-hover:text-blue-300 text-center truncate w-full ${selected.some(item => item.name === e.name) ? 'text-blue-200 font-medium' : ''}`} style={{ fontSize: labelSize }}>{e.name}</span>
+              <span className={`text-theme-fg-1 group-hover:text-theme-accent text-center truncate w-full ${selected.some(item => item.name === e.name) ? 'text-theme-accent font-medium' : ''}`} style={{ fontSize: labelSize }}>{e.name}</span>
             </div>
           ))}
         </div>
@@ -728,8 +728,8 @@ function PanelLocal({ listing, selected, showHidden, onSelect, onNavigate, onNav
         <div className="flex-1 overflow-y-auto p-3 grid content-start gap-2" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${thumbTileMin}px, 1fr))` }}>
           {canGoUp && (
             <div className="flex flex-col items-center p-2 rounded hover:bg-app-rowHover cursor-pointer group" onDoubleClick={() => onNavigate({ name: '..', kind: 'directory', modified: '' } as FileEntry)}>
-              <svg className="text-blue-400/80 group-hover:text-blue-300 mb-1" style={{ width: thumbEdge, height: thumbEdge }} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
-              <span className="text-slate-200 group-hover:text-blue-300 text-center truncate w-full" style={{ fontSize: labelSize }}>..</span>
+              <svg className="text-theme-accent/80 group-hover:text-theme-accent mb-1" style={{ width: thumbEdge, height: thumbEdge }} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+              <span className="text-theme-fg-1 group-hover:text-theme-accent text-center truncate w-full" style={{ fontSize: labelSize }}>..</span>
             </div>
           )}
           {entries?.map(e => (
@@ -737,13 +737,13 @@ function PanelLocal({ listing, selected, showHidden, onSelect, onNavigate, onNav
               {isThumbnailCandidate(e.name, e.size, e.kind) ? (
                 <EntryThumbnail entry={e} path={listing?.path || ''} isLocal={true} cacheDir=".thumb-cache-local" scope={thumbScopeKey(true, '', listing?.path || '')} edge={thumbEdge} fallbackIcon="file" />
               ) : e.kind === 'directory' ? (
-                <svg className="text-amber-400 mb-1" style={{ width: thumbEdge, height: thumbEdge }} fill="currentColor" viewBox="0 0 20 20"><path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"></path></svg>
+                <svg className="text-theme-yellow mb-1" style={{ width: thumbEdge, height: thumbEdge }} fill="currentColor" viewBox="0 0 20 20"><path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"></path></svg>
               ) : e.kind === 'symlink' ? (
                 <SymlinkIcon className="mb-1" style={{ width: thumbEdge, height: thumbEdge }} />
               ) : (
-                <svg className="text-slate-400 mb-1" style={{ width: thumbEdge, height: thumbEdge }} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+                <svg className="text-theme-fg-3 mb-1" style={{ width: thumbEdge, height: thumbEdge }} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
               )}
-              <span className={`text-slate-200 group-hover:text-blue-300 text-center truncate w-full ${selected.some(item => item.name === e.name) ? 'text-blue-200 font-medium' : ''}`} style={{ fontSize: labelSize }}>{e.name}</span>
+              <span className={`text-theme-fg-1 group-hover:text-theme-accent text-center truncate w-full ${selected.some(item => item.name === e.name) ? 'text-theme-accent font-medium' : ''}`} style={{ fontSize: labelSize }}>{e.name}</span>
             </div>
           ))}
         </div>
@@ -811,12 +811,12 @@ function PanelRemote({ listing, selected, showHidden, onSelect, onNavigate, onNa
     <div ref={zoomRef} className="flex-1 flex flex-col bg-app-surface rounded-lg border border-app-border shadow-lg overflow-hidden">
       <div className="bg-app-card px-3 py-2 border-b border-app-border flex items-center justify-between flex-shrink-0">
         <div className="flex items-center space-x-2 min-w-0 flex-1">
-          <span className="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
-            <svg className="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+          <span className="text-xs font-semibold text-theme-fg-1 flex items-center gap-1.5">
+            <svg className="w-4 h-4 text-theme-green" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
             Remote
           </span>
           {favouritesControl}
-          <div className="h-3 w-[1px] bg-slate-700"></div>
+          <div className="h-3 w-[1px] bg-app-border"></div>
           <DirectoryPathBar
             path={listing?.path ?? '/'}
             onNavigate={onNavigatePath}
@@ -824,43 +824,43 @@ function PanelRemote({ listing, selected, showHidden, onSelect, onNavigate, onNa
           >
             {listing && remoteBreadcrumbTargets(listing.path).map((crumb, index, crumbs) => (
               <React.Fragment key={crumb.path}>
-                {index > 0 && <span className="text-slate-600">/</span>}
+                {index > 0 && <span className="text-theme-fg-4">/</span>}
                 {index < crumbs.length - 1 ? (
-                  <button type="button" className="hover:text-emerald-300 hover:underline truncate max-w-[7rem]" title={crumb.path} onClick={() => onNavigatePath(crumb.path)}>{crumb.label}</button>
+                  <button type="button" className="hover:text-theme-green hover:underline truncate max-w-[7rem]" title={crumb.path} onClick={() => onNavigatePath(crumb.path)}>{crumb.label}</button>
                 ) : (
-                  <span className="text-slate-200 truncate max-w-[7rem]" title={crumb.path}>{crumb.label}</span>
+                  <span className="text-theme-fg-1 truncate max-w-[7rem]" title={crumb.path}>{crumb.label}</span>
                 )}
               </React.Fragment>
             ))}
           </DirectoryPathBar>
         </div>
         <div className="flex items-center space-x-2 flex-shrink-0">
-          <button className="p-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors" title="Refresh remote listing" onClick={onRefresh}>
+          <button className="btn-pane-tool" title="Refresh remote listing" onClick={onRefresh}>
             <RefreshIcon />
           </button>
-          <button className="p-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors" title="Go up to parent folder" onClick={onUp} disabled={!canGoUp}>
+          <button className="btn-pane-tool" title="Go up to parent folder" onClick={onUp} disabled={!canGoUp}>
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 10l7-7m0 0l7 7m-7-7v18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
           </button>
         </div>
       </div>
       {viewMode === 'details' && (
         <>
-          <div className="grid grid-cols-12 bg-app-base/70 text-[11px] font-medium text-slate-400 px-3 py-1.5 border-b border-app-border select-none">
-            <div className="col-span-5 flex items-center space-x-1 cursor-pointer hover:text-slate-200" onClick={() => toggle('name')}>
+          <div className="grid grid-cols-12 bg-app-base/70 text-[11px] font-medium text-theme-fg-3 px-3 py-1.5 border-b border-app-border select-none">
+            <div className="col-span-5 flex items-center space-x-1 cursor-pointer hover:text-theme-fg-1" onClick={() => toggle('name')}>
               <span>Name</span>
               <SortGlyph active={sort.key === 'name'} direction={sort.direction} />
             </div>
-            <div className="col-span-2 text-right flex items-center justify-end cursor-pointer hover:text-slate-200" onClick={() => toggle('size')}>
+            <div className="col-span-2 text-right flex items-center justify-end cursor-pointer hover:text-theme-fg-1" onClick={() => toggle('size')}>
               <span>Size</span>
               <SortGlyph active={sort.key === 'size'} direction={sort.direction} />
             </div>
             <div className="col-span-2 text-center">Perms</div>
-            <div className="col-span-3 text-right pr-2 flex items-center justify-end cursor-pointer hover:text-slate-200" onClick={() => toggle('modified')}>
+            <div className="col-span-3 text-right pr-2 flex items-center justify-end cursor-pointer hover:text-theme-fg-1" onClick={() => toggle('modified')}>
               <span>Date Modified</span>
               <SortGlyph active={sort.key === 'modified'} direction={sort.direction} />
             </div>
           </div>
-          <div className="flex-1 overflow-y-auto divide-y divide-slate-800/30 font-mono text-xs">
+          <div className="flex-1 overflow-y-auto divide-y divide-app-borderSubtle/30 font-mono text-xs">
             {canGoUp && (
               <FileRowRemote entry={{ name: '..', kind: 'directory', modified: '' } as FileEntry} selected={selected} onSelect={select} onNavigate={onNavigate} showHidden={showHidden} viewMode={viewMode} viewScale={viewScale} />
             )}
@@ -872,20 +872,20 @@ function PanelRemote({ listing, selected, showHidden, onSelect, onNavigate, onNa
         <div className="flex-1 overflow-y-auto p-3 grid content-start gap-2" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${iconTileMin}px, 1fr))` }}>
           {canGoUp && (
             <div className="flex flex-col items-center p-2 rounded hover:bg-app-rowHover cursor-pointer group" onDoubleClick={() => onNavigate({ name: '..', kind: 'directory', modified: '' } as FileEntry)}>
-              <svg className="text-blue-400/80 group-hover:text-blue-300 mb-1" style={{ width: iconEdge, height: iconEdge }} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
-              <span className="text-slate-200 group-hover:text-blue-300 text-center truncate w-full" style={{ fontSize: labelSize }}>..</span>
+              <svg className="text-theme-accent/80 group-hover:text-theme-accent mb-1" style={{ width: iconEdge, height: iconEdge }} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+              <span className="text-theme-fg-1 group-hover:text-theme-accent text-center truncate w-full" style={{ fontSize: labelSize }}>..</span>
             </div>
           )}
           {entries?.map(e => (
             <div key={e.name} className="flex flex-col items-center p-2 rounded hover:bg-app-rowHover cursor-pointer group" onClick={(ev) => select(e, ev as any)} onDoubleClick={() => onNavigate(e)}>
               {e.kind === 'directory' ? (
-                <svg className="text-amber-400 mb-1" style={{ width: iconEdge, height: iconEdge }} fill="currentColor" viewBox="0 0 20 20"><path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"></path></svg>
+                <svg className="text-theme-yellow mb-1" style={{ width: iconEdge, height: iconEdge }} fill="currentColor" viewBox="0 0 20 20"><path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"></path></svg>
               ) : e.kind === 'symlink' ? (
                 <SymlinkIcon className="mb-1" style={{ width: iconEdge, height: iconEdge }} />
               ) : (
-                <svg className="text-slate-400 mb-1" style={{ width: iconEdge, height: iconEdge }} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+                <svg className="text-theme-fg-3 mb-1" style={{ width: iconEdge, height: iconEdge }} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
               )}
-              <span className={`text-slate-200 group-hover:text-blue-300 text-center truncate w-full ${selected.some(item => item.name === e.name) ? 'text-blue-200 font-medium' : ''}`} style={{ fontSize: labelSize }}>{e.name}</span>
+              <span className={`text-theme-fg-1 group-hover:text-theme-accent text-center truncate w-full ${selected.some(item => item.name === e.name) ? 'text-theme-accent font-medium' : ''}`} style={{ fontSize: labelSize }}>{e.name}</span>
             </div>
           ))}
         </div>
@@ -894,8 +894,8 @@ function PanelRemote({ listing, selected, showHidden, onSelect, onNavigate, onNa
         <div className="flex-1 overflow-y-auto p-3 grid content-start gap-2" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${thumbTileMin}px, 1fr))` }}>
           {canGoUp && (
             <div className="flex flex-col items-center p-2 rounded hover:bg-app-rowHover cursor-pointer group" onDoubleClick={() => onNavigate({ name: '..', kind: 'directory', modified: '' } as FileEntry)}>
-              <svg className="text-blue-400/80 group-hover:text-blue-300 mb-1" style={{ width: thumbEdge, height: thumbEdge }} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
-              <span className="text-slate-200 group-hover:text-blue-300 text-center truncate w-full" style={{ fontSize: labelSize }}>..</span>
+              <svg className="text-theme-accent/80 group-hover:text-theme-accent mb-1" style={{ width: thumbEdge, height: thumbEdge }} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+              <span className="text-theme-fg-1 group-hover:text-theme-accent text-center truncate w-full" style={{ fontSize: labelSize }}>..</span>
             </div>
           )}
           {entries?.map(e => (
@@ -903,13 +903,13 @@ function PanelRemote({ listing, selected, showHidden, onSelect, onNavigate, onNa
               {isThumbnailCandidate(e.name, e.size, e.kind) ? (
                 <EntryThumbnail entry={e} path={listing?.path || ''} isLocal={false} target={target} cacheDir=".thumb-cache-remote" scope={thumbScopeKey(false, target, listing?.path || '')} edge={thumbEdge} fallbackIcon="file" />
               ) : e.kind === 'directory' ? (
-                <svg className="text-amber-400 mb-1" style={{ width: thumbEdge, height: thumbEdge }} fill="currentColor" viewBox="0 0 20 20"><path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"></path></svg>
+                <svg className="text-theme-yellow mb-1" style={{ width: thumbEdge, height: thumbEdge }} fill="currentColor" viewBox="0 0 20 20"><path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"></path></svg>
               ) : e.kind === 'symlink' ? (
                 <SymlinkIcon className="mb-1" style={{ width: thumbEdge, height: thumbEdge }} />
               ) : (
-                <svg className="text-slate-400 mb-1" style={{ width: thumbEdge, height: thumbEdge }} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+                <svg className="text-theme-fg-3 mb-1" style={{ width: thumbEdge, height: thumbEdge }} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
               )}
-              <span className={`text-slate-200 group-hover:text-blue-300 text-center truncate w-full ${selected.some(item => item.name === e.name) ? 'text-blue-200 font-medium' : ''}`} style={{ fontSize: labelSize }}>{e.name}</span>
+              <span className={`text-theme-fg-1 group-hover:text-theme-accent text-center truncate w-full ${selected.some(item => item.name === e.name) ? 'text-theme-accent font-medium' : ''}`} style={{ fontSize: labelSize }}>{e.name}</span>
             </div>
           ))}
         </div>
@@ -930,13 +930,13 @@ class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { err
   render() {
     if (this.state.error) {
       return (
-        <div className="min-h-screen flex items-center justify-center bg-app-base text-slate-200 p-6">
+        <div className="min-h-screen flex items-center justify-center bg-app-base text-theme-fg-1 p-6">
           <div className="w-full max-w-lg bg-app-surface border border-app-border rounded-xl p-5 shadow-2xl">
-            <h1 className="text-sm font-semibold text-rose-300 mb-2">Something went wrong</h1>
-            <pre className="text-xs font-mono whitespace-pre-wrap text-slate-400 bg-app-card p-3 rounded border border-app-border max-h-64 overflow-auto">{this.state.error.message}</pre>
+            <h1 className="text-sm font-semibold text-theme-red mb-2">Something went wrong</h1>
+            <pre className="text-xs font-mono whitespace-pre-wrap text-theme-fg-3 bg-app-card p-3 rounded border border-app-border max-h-64 overflow-auto">{this.state.error.message}</pre>
             <div className="flex justify-end gap-2 mt-4">
-              <button className="px-3 py-1.5 rounded bg-app-card hover:bg-slate-800 border border-app-border text-xs" onClick={() => this.setState({ error: null })}>Try again</button>
-              <button className="px-3 py-1.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium" onClick={() => window.location.reload()}>Reload</button>
+              <button className="px-3 py-1.5 rounded bg-app-card hover:bg-app-cardActive border border-app-border text-xs" onClick={() => this.setState({ error: null })}>Try again</button>
+              <button className="px-3 py-1.5 rounded bg-theme-accent hover:brightness-110 text-white text-xs font-medium" onClick={() => window.location.reload()}>Reload</button>
             </div>
           </div>
         </div>
@@ -1238,17 +1238,17 @@ function App() {
       <header className="h-9 bg-app-surface border-b border-app-border/80 flex items-center justify-between px-3 select-none flex-shrink-0 z-40" data-purpose="desktop-titlebar">
         <div className="flex items-center space-x-3">
           <div className="flex items-center space-x-2">
-            <svg className="w-4 h-4 text-blue-500 fill-current" viewBox="0 0 24 24">
+            <svg className="w-4 h-4 text-theme-accent fill-current" viewBox="0 0 24 24">
               <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path>
             </svg>
-            <span className="text-xs font-semibold tracking-wider text-slate-100">ZeroG <span className="text-blue-400 font-normal">SFTP</span></span>
+            <span className="text-xs font-semibold tracking-wider text-theme-fg-1">ZeroG <span className="text-theme-accent font-normal">SFTP</span></span>
           </div>
-          <div className="h-3 w-[1px] bg-slate-700/60"></div>
-          <div className="flex items-center space-x-1.5 px-2 py-0.5 rounded-full bg-emerald-950/60 border border-emerald-500/30 text-[11px] text-emerald-400 font-mono">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <div className="h-3 w-[1px] bg-app-border/60"></div>
+          <div className="flex items-center space-x-1.5 px-2 py-0.5 rounded-full bg-theme-green/10 border border-theme-green/30 text-[11px] text-theme-green font-mono">
+            <span className="w-1.5 h-1.5 rounded-full bg-theme-green animate-pulse"></span>
             <span>{target ? `Connected: ${target}` : 'Not Connected'}</span>
-            <span className="text-emerald-600 font-sans">|</span>
-            <span className="text-slate-400">{busy ? 'Connecting...' : 'Ready'}</span>
+            <span className="text-theme-green/70 font-sans">|</span>
+            <span className="text-theme-fg-3">{busy ? 'Connecting...' : 'Ready'}</span>
           </div>
         </div>
         <div className="flex items-center -mr-3 text-theme-fg-3 h-full">
@@ -1261,13 +1261,13 @@ function App() {
             onCheck={checkForUpdatesNow}
             onClearSkipped={() => updateUpdateSettings({ skippedVersion: '' })}
           />
-          <button className="h-full px-3.5 hover:bg-slate-800/80 transition-colors flex items-center justify-center" title="Minimize">
+          <button className="h-full px-3.5 hover:bg-app-cardActive/80 transition-colors flex items-center justify-center" title="Minimize">
             <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M20 12H4" strokeLinecap="round" strokeWidth="2"></path></svg>
           </button>
-          <button className="h-full px-3.5 hover:bg-slate-800/80 transition-colors flex items-center justify-center" title="Maximize / Restore">
+          <button className="h-full px-3.5 hover:bg-app-cardActive/80 transition-colors flex items-center justify-center" title="Maximize / Restore">
             <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 4h16v16H4z" strokeLinecap="round" strokeWidth="2"></path></svg>
           </button>
-          <button className="h-full px-4 hover:bg-rose-600 hover:text-white transition-colors flex items-center justify-center" title="Close" onClick={() => window.close()}>
+          <button className="h-full px-4 hover:bg-theme-red hover:text-white transition-colors flex items-center justify-center" title="Close" onClick={() => window.close()}>
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" strokeLinecap="round" strokeWidth="2"></path></svg>
           </button>
         </div>
@@ -1278,26 +1278,26 @@ function App() {
         <section className="px-4 py-2.5 bg-app-surface/90 border-b border-app-border flex flex-wrap items-center justify-between gap-3 flex-shrink-0" data-purpose="connection-bar">
           <div className="flex items-center space-x-2 flex-1 max-w-4xl">
             <div className="relative w-80">
-              <div className="flex items-center bg-app-card border border-app-border rounded-md px-3 py-1.5 focus-within:border-blue-500 focus-within:ring-1 focus-within:ring-blue-500 transition-all shadow-inner">
-                <svg className="w-4 h-4 text-blue-400 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="flex items-center bg-app-card border border-app-border rounded-md px-3 py-1.5 focus-within:border-theme-accent focus-within:ring-1 focus-within:ring-theme-accent transition-all shadow-inner">
+                <svg className="w-4 h-4 text-theme-accent mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path d="M5 12h14M12 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path>
                 </svg>
-                <select className="w-full bg-transparent border-0 p-0 text-xs font-mono text-slate-200 focus:ring-0 cursor-pointer" value={selectedProfile} onChange={e => setSelectedProfile(e.target.value)}>
-                  <option className="bg-slate-900 text-slate-200" value="">Manual connection</option>
-                  {profiles.map(p => <option className="bg-slate-900 text-slate-200" key={p.alias} value={p.alias}>{p.alias}{p.hostName ? ` — ${p.user ? `${p.user}@` : ''}${p.hostName}` : ''}</option>)}
+                <select className="w-full bg-transparent border-0 p-0 text-xs font-mono text-theme-fg-1 focus:ring-0 cursor-pointer" value={selectedProfile} onChange={e => setSelectedProfile(e.target.value)}>
+                  <option className="bg-app-card text-theme-fg-1" value="">Manual connection</option>
+                  {profiles.map(p => <option className="bg-app-card text-theme-fg-1" key={p.alias} value={p.alias}>{p.alias}{p.hostName ? ` — ${p.user ? `${p.user}@` : ''}${p.hostName}` : ''}</option>)}
                 </select>
               </div>
             </div>
             <div className="relative flex-1">
-              <input className="w-full bg-app-card border border-app-border rounded-md px-3 py-1.5 text-xs font-mono text-slate-200 placeholder-slate-500 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 shadow-inner" placeholder="user@host:port or ~/.ssh/config alias" type="text" value={manual} onChange={e => setManual(e.target.value)} disabled={!!profile} />
+              <input className="w-full bg-app-card border border-app-border rounded-md px-3 py-1.5 text-xs font-mono text-theme-fg-1 placeholder-theme-fg-4 focus:border-theme-accent focus:ring-1 focus:ring-theme-accent shadow-inner" placeholder="user@host:port or ~/.ssh/config alias" type="text" value={manual} onChange={e => setManual(e.target.value)} disabled={!!profile} />
             </div>
           </div>
           <div className="flex items-center space-x-2">
-            <button className="px-4 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-md text-xs font-medium tracking-wide flex items-center space-x-1.5 transition-all shadow-md hover:shadow-blue-500/20 active:translate-y-px" onClick={() => void connect()} disabled={busy || !connectTarget}>
+            <button className="px-4 py-1.5 bg-theme-accent hover:brightness-110 text-white rounded-md text-xs font-medium tracking-wide flex items-center space-x-1.5 transition-all shadow-md hover:shadow-theme-accent/20 active:translate-y-px" onClick={() => void connect()} disabled={busy || !connectTarget}>
               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
               <span>{busy ? 'Connecting...' : 'Reconnect'}</span>
             </button>
-            <button className="px-3 py-1.5 bg-rose-950/40 hover:bg-rose-900/60 text-rose-300 border border-rose-800/50 rounded-md text-xs font-medium transition-colors flex items-center space-x-1" onClick={() => { setTarget(''); setRemote(null); setStatus('Disconnected'); }}>
+            <button className="px-3 py-1.5 bg-theme-red/10 hover:bg-theme-red/20 text-theme-red border border-theme-red/30 rounded-md text-xs font-medium transition-colors flex items-center space-x-1" onClick={() => { setTarget(''); setRemote(null); setStatus('Disconnected'); }}>
               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
               <span>Disconnect</span>
             </button>
@@ -1307,59 +1307,59 @@ function App() {
         {/* Command Toolbar */}
         <section className="px-4 py-2 bg-app-base border-b border-app-border flex items-center justify-between text-xs flex-shrink-0" data-purpose="app-action-bar">
           <div className="flex items-center space-x-1.5">
-            <button className="flex items-center space-x-1 px-3 py-1 bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border border-blue-500/40 rounded transition-all" onClick={() => void transfer('upload')} disabled={!localSelected.length || !remote || busy || !!progress}>
-              <svg className="w-3.5 h-3.5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
+            <button className="flex items-center space-x-1 px-3 py-1 bg-theme-accent/20 hover:bg-theme-accent/30 text-theme-accent border border-theme-accent/40 rounded transition-all" onClick={() => void transfer('upload')} disabled={!localSelected.length || !remote || busy || !!progress}>
+              <svg className="w-3.5 h-3.5 text-theme-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
               <span>Upload selected →</span>
             </button>
-            <button className="flex items-center space-x-1 px-3 py-1 bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border border-blue-500/40 rounded transition-all" onClick={() => void transfer('download')} disabled={!remoteSelected.length || !local || busy || !!progress}>
-              <svg className="w-3.5 h-3.5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
+            <button className="flex items-center space-x-1 px-3 py-1 bg-theme-accent/20 hover:bg-theme-accent/30 text-theme-accent border border-theme-accent/40 rounded transition-all" onClick={() => void transfer('download')} disabled={!remoteSelected.length || !local || busy || !!progress}>
+              <svg className="w-3.5 h-3.5 text-theme-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
               <span>← Download selected</span>
             </button>
-            <div className="h-4 w-[1px] bg-slate-800 mx-1"></div>
-            <button className="flex items-center space-x-1 px-2.5 py-1 bg-app-card hover:bg-app-cardActive text-slate-300 border border-app-border rounded transition-colors" onClick={() => void remoteAction('mkdir')} disabled={!remote || busy || !!progress}>
-              <svg className="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 13h6m-3-3v6m-9 1V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
+            <div className="h-4 w-[1px] bg-app-cardActive mx-1"></div>
+            <button className="flex items-center space-x-1 px-2.5 py-1 bg-app-card hover:bg-app-cardActive text-theme-fg-2 border border-app-border rounded transition-colors" onClick={() => void remoteAction('mkdir')} disabled={!remote || busy || !!progress}>
+              <svg className="w-3.5 h-3.5 text-theme-yellow" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 13h6m-3-3v6m-9 1V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
               <span>New remote folder</span>
             </button>
-            <button className="flex items-center space-x-1 px-2.5 py-1 bg-app-card hover:bg-app-cardActive text-slate-300 border border-app-border rounded transition-colors" onClick={() => void remoteAction('rename')} disabled={remoteSelected.length !== 1 || busy || !!progress}>
-              <svg className="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
+            <button className="flex items-center space-x-1 px-2.5 py-1 bg-app-card hover:bg-app-cardActive text-theme-fg-2 border border-app-border rounded transition-colors" onClick={() => void remoteAction('rename')} disabled={remoteSelected.length !== 1 || busy || !!progress}>
+              <svg className="w-3.5 h-3.5 text-theme-fg-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
               <span>Rename</span>
             </button>
-            <button className="flex items-center space-x-1 px-2.5 py-1 bg-app-card hover:bg-rose-950/40 text-slate-300 hover:text-rose-300 border border-app-border rounded transition-colors" onClick={() => void remoteAction('remove')} disabled={remoteSelected.length !== 1 || busy || !!progress}>
-              <svg className="w-3.5 h-3.5 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
+            <button className="flex items-center space-x-1 px-2.5 py-1 bg-app-card hover:bg-theme-red/10 text-theme-fg-2 hover:text-theme-red border border-app-border rounded transition-colors" onClick={() => void remoteAction('remove')} disabled={remoteSelected.length !== 1 || busy || !!progress}>
+              <svg className="w-3.5 h-3.5 text-theme-red" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
               <span>Delete</span>
             </button>
-            <div className="h-4 w-[1px] bg-slate-800 mx-1"></div>
+            <div className="h-4 w-[1px] bg-app-cardActive mx-1"></div>
             <div className="flex items-center space-x-1 bg-app-card border border-app-border rounded px-2 py-1">
-              <span className="text-slate-400 text-[10px]">Local:</span>
+              <span className="text-theme-fg-3 text-[10px]">Local:</span>
               <ViewModeToggle mode={localViewMode} onChange={setLocalViewMode} />
               {localViewMode !== 'details' && (
                 <>
-                  <div className="h-3 w-[1px] bg-slate-700 mx-0.5"></div>
-                  <button className="px-1.5 py-0.5 text-[10px] rounded text-slate-300 hover:bg-slate-700 disabled:opacity-40" title="Zoom out (Ctrl + mouse wheel)" onClick={() => setLocalViewScale(scale => clampViewScale(scale / 1.1))} disabled={localViewScale <= MIN_VIEW_SCALE}>−</button>
-                  <span className="text-slate-400 text-[10px] w-8 text-center tabular-nums" title="Ctrl + mouse wheel to zoom">{Math.round(localViewScale * 100)}%</span>
-                  <button className="px-1.5 py-0.5 text-[10px] rounded text-slate-300 hover:bg-slate-700 disabled:opacity-40" title="Zoom in (Ctrl + mouse wheel)" onClick={() => setLocalViewScale(scale => clampViewScale(scale * 1.1))} disabled={localViewScale >= MAX_VIEW_SCALE}>+</button>
+                  <div className="h-3 w-[1px] bg-app-border mx-0.5"></div>
+                  <button className="px-1.5 py-0.5 text-[10px] rounded text-theme-fg-2 hover:bg-app-cardActive disabled:opacity-40" title="Zoom out (Ctrl + mouse wheel)" onClick={() => setLocalViewScale(scale => clampViewScale(scale / 1.1))} disabled={localViewScale <= MIN_VIEW_SCALE}>−</button>
+                  <span className="text-theme-fg-3 text-[10px] w-8 text-center tabular-nums" title="Ctrl + mouse wheel to zoom">{Math.round(localViewScale * 100)}%</span>
+                  <button className="px-1.5 py-0.5 text-[10px] rounded text-theme-fg-2 hover:bg-app-cardActive disabled:opacity-40" title="Zoom in (Ctrl + mouse wheel)" onClick={() => setLocalViewScale(scale => clampViewScale(scale * 1.1))} disabled={localViewScale >= MAX_VIEW_SCALE}>+</button>
                 </>
               )}
             </div>
             <div className="flex items-center space-x-1 bg-app-card border border-app-border rounded px-2 py-1 ml-2">
-              <span className="text-slate-400 text-[10px]">Remote:</span>
+              <span className="text-theme-fg-3 text-[10px]">Remote:</span>
               <ViewModeToggle mode={remoteViewMode} onChange={setRemoteViewMode} />
               {remoteViewMode !== 'details' && (
                 <>
-                  <div className="h-3 w-[1px] bg-slate-700 mx-0.5"></div>
-                  <button className="px-1.5 py-0.5 text-[10px] rounded text-slate-300 hover:bg-slate-700 disabled:opacity-40" title="Zoom out (Ctrl + mouse wheel)" onClick={() => setRemoteViewScale(scale => clampViewScale(scale / 1.1))} disabled={remoteViewScale <= MIN_VIEW_SCALE}>−</button>
-                  <span className="text-slate-400 text-[10px] w-8 text-center tabular-nums" title="Ctrl + mouse wheel to zoom">{Math.round(remoteViewScale * 100)}%</span>
-                  <button className="px-1.5 py-0.5 text-[10px] rounded text-slate-300 hover:bg-slate-700 disabled:opacity-40" title="Zoom in (Ctrl + mouse wheel)" onClick={() => setRemoteViewScale(scale => clampViewScale(scale * 1.1))} disabled={remoteViewScale >= MAX_VIEW_SCALE}>+</button>
+                  <div className="h-3 w-[1px] bg-app-border mx-0.5"></div>
+                  <button className="px-1.5 py-0.5 text-[10px] rounded text-theme-fg-2 hover:bg-app-cardActive disabled:opacity-40" title="Zoom out (Ctrl + mouse wheel)" onClick={() => setRemoteViewScale(scale => clampViewScale(scale / 1.1))} disabled={remoteViewScale <= MIN_VIEW_SCALE}>−</button>
+                  <span className="text-theme-fg-3 text-[10px] w-8 text-center tabular-nums" title="Ctrl + mouse wheel to zoom">{Math.round(remoteViewScale * 100)}%</span>
+                  <button className="px-1.5 py-0.5 text-[10px] rounded text-theme-fg-2 hover:bg-app-cardActive disabled:opacity-40" title="Zoom in (Ctrl + mouse wheel)" onClick={() => setRemoteViewScale(scale => clampViewScale(scale * 1.1))} disabled={remoteViewScale >= MAX_VIEW_SCALE}>+</button>
                 </>
               )}
             </div>
           </div>
           <div className="flex items-center space-x-4">
-            <label className="flex items-center space-x-2 cursor-pointer text-slate-400 hover:text-slate-200">
-              <input checked={showHidden} className="rounded border-slate-700 bg-slate-800 text-blue-600 focus:ring-0 focus:ring-offset-0 w-3.5 h-3.5" type="checkbox" onChange={e => setShowHidden(e.target.checked)} />
+            <label className="flex items-center space-x-2 cursor-pointer text-theme-fg-3 hover:text-theme-fg-1">
+              <input checked={showHidden} className="field-checkbox w-3.5 h-3.5" type="checkbox" onChange={e => setShowHidden(e.target.checked)} />
               <span className="text-xs">Show hidden files</span>
             </label>
-            <button className="p-1 rounded hover:bg-slate-800 text-slate-400 hover:text-slate-200 transition-colors" title="Refresh local and remote listings" onClick={async () => { await refreshLocal(); await refreshRemote(); }}>
+            <button className="p-1 rounded hover:bg-app-cardActive text-theme-fg-3 hover:text-theme-fg-1 transition-colors" title="Refresh local and remote listings" onClick={async () => { await refreshLocal(); await refreshRemote(); }}>
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
             </button>
           </div>
@@ -1367,18 +1367,18 @@ function App() {
 
         {/* Thumbnail batch banner: one steady bar until every image is processed. */}
         {thumbBatch.active && (
-          <div className="bg-blue-950/40 border-b border-blue-900/60 px-4 py-2 flex items-center gap-4 text-xs" data-purpose="thumbnail-batch-progress">
+          <div className="bg-theme-accent/10 border-b border-theme-accent/30 px-4 py-2 flex items-center gap-4 text-xs" data-purpose="thumbnail-batch-progress">
             <div className="flex items-center space-x-3 min-w-0 flex-1">
-              <div className="p-1 rounded bg-blue-500/20 text-blue-400 animate-spin">
+              <div className="p-1 rounded bg-theme-accent/20 text-theme-accent animate-spin">
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
               </div>
               <div className="flex flex-col min-w-0 flex-1">
                 <div className="flex justify-between items-center text-[11px] mb-1">
-                  <span className="text-slate-200 font-mono truncate">Generating thumbnails…</span>
-                  <span className="text-slate-400 font-mono">{thumbBatch.done} / {thumbBatch.total}</span>
+                  <span className="text-theme-fg-1 font-mono truncate">Generating thumbnails…</span>
+                  <span className="text-theme-fg-3 font-mono">{thumbBatch.done} / {thumbBatch.total}</span>
                 </div>
-                <div className="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
-                  <div className="bg-gradient-to-r from-blue-500 to-cyan-400 h-1.5 rounded-full transition-all duration-300" style={{ width: `${thumbBatch.total ? Math.round((thumbBatch.done / thumbBatch.total) * 100) : 0}%` }}></div>
+                <div className="w-full bg-app-cardActive rounded-full h-1.5 overflow-hidden">
+                  <div className="bg-gradient-to-r from-theme-accent to-theme-cyan h-1.5 rounded-full transition-all duration-300" style={{ width: `${thumbBatch.total ? Math.round((thumbBatch.done / thumbBatch.total) * 100) : 0}%` }}></div>
                 </div>
               </div>
             </div>
@@ -1387,23 +1387,23 @@ function App() {
 
         {/* Live Transfer Banner */}
         {progress && (
-          <div className="bg-blue-950/40 border-b border-blue-900/60 px-4 py-2 flex items-center justify-between gap-4 text-xs" data-purpose="active-transfer-progress">
+          <div className="bg-theme-accent/10 border-b border-theme-accent/30 px-4 py-2 flex items-center justify-between gap-4 text-xs" data-purpose="active-transfer-progress">
             <div className="flex items-center space-x-3 min-w-0 flex-1">
-              <div className="p-1 rounded bg-blue-500/20 text-blue-400 animate-spin">
+              <div className="p-1 rounded bg-theme-accent/20 text-theme-accent animate-spin">
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
               </div>
               <div className="flex flex-col min-w-0 flex-1">
                 <div className="flex justify-between items-center text-[11px] mb-1">
-                  <span className="text-slate-200 font-mono truncate">{progress.operation}: {progress.detail}</span>
-                  <span className="text-slate-400 font-mono">{progress.percent}%</span>
+                  <span className="text-theme-fg-1 font-mono truncate">{progress.operation}: {progress.detail}</span>
+                  <span className="text-theme-fg-3 font-mono">{progress.percent}%</span>
                 </div>
-                <div className="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
-                  <div className="bg-gradient-to-r from-blue-500 to-cyan-400 h-1.5 rounded-full transition-all duration-300" style={{ width: `${progress.percent}%` }}></div>
+                <div className="w-full bg-app-cardActive rounded-full h-1.5 overflow-hidden">
+                  <div className="bg-gradient-to-r from-theme-accent to-theme-cyan h-1.5 rounded-full transition-all duration-300" style={{ width: `${progress.percent}%` }}></div>
                 </div>
               </div>
             </div>
             <div className="flex items-center space-x-2">
-              <button className="px-2 py-0.5 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 rounded text-[11px]" onClick={() => void window.sftp.cancel()}>Cancel</button>
+              <button className="px-2 py-0.5 bg-app-cardActive hover:bg-app-cardActive text-theme-fg-2 border border-app-border rounded text-[11px]" onClick={() => void window.sftp.cancel()}>Cancel</button>
             </div>
           </div>
         )}
@@ -1439,10 +1439,10 @@ function App() {
           />
 
           <div className="flex flex-col justify-center items-center space-y-2 px-1 flex-shrink-0" data-purpose="center-transfer-arrows">
-            <button className="p-2.5 rounded-lg bg-app-card hover:bg-blue-600 text-slate-300 hover:text-white border border-app-border hover:border-blue-500 shadow-md transition-all active:scale-95 group" title="Upload selection to remote server" onClick={() => void transfer('upload')} disabled={!localSelected.length || !remote || busy || !!progress}>
+            <button className="p-2.5 rounded-lg bg-app-card hover:bg-theme-accent text-theme-fg-2 hover:text-white border border-app-border hover:border-theme-accent shadow-md transition-all active:scale-95 group" title="Upload selection to remote server" onClick={() => void transfer('upload')} disabled={!localSelected.length || !remote || busy || !!progress}>
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M14 5l7 7m0 0l-7 7m7-7H3" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5"></path></svg>
             </button>
-            <button className="p-2.5 rounded-lg bg-app-card hover:bg-blue-600 text-slate-300 hover:text-white border border-app-border hover:border-blue-500 shadow-md transition-all active:scale-95 group" title="Download selection to local disk" onClick={() => void transfer('download')} disabled={!remoteSelected.length || !local || busy || !!progress}>
+            <button className="p-2.5 rounded-lg bg-app-card hover:bg-theme-accent text-theme-fg-2 hover:text-white border border-app-border hover:border-theme-accent shadow-md transition-all active:scale-95 group" title="Download selection to local disk" onClick={() => void transfer('download')} disabled={!remoteSelected.length || !local || busy || !!progress}>
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M10 19l-7-7m0 0l7-7m-7 7h18" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5"></path></svg>
             </button>
           </div>
@@ -1477,20 +1477,20 @@ function App() {
 
         {/* Log Drawer and Status Bar */}
         <section className="flex-shrink-0 bg-app-surface border-t border-app-border" data-purpose="bottom-dock-status">
-          <footer className="h-6 px-3 flex items-center justify-between text-[11px] text-slate-400 bg-app-surface select-none">
+          <footer className="h-6 px-3 flex items-center justify-between text-[11px] text-theme-fg-3 bg-app-surface select-none">
             <div className="flex items-center space-x-4">
               <div className="flex items-center space-x-1.5">
-                <span className={`w-2 h-2 rounded-full ${target ? 'bg-emerald-400' : 'bg-slate-400'}`}></span>
-                <span className="text-slate-300 font-medium">{target ? 'Connected' : 'Ready'}</span>
+                <span className={`w-2 h-2 rounded-full ${target ? 'bg-theme-green' : 'bg-theme-fg-3'}`}></span>
+                <span className="text-theme-fg-2 font-medium">{target ? 'Connected' : 'Ready'}</span>
               </div>
               <span>SFTP Protocol v3</span>
-              <span className="text-slate-600">|</span>
-              <span>Transfers: <strong className="text-blue-400">{progress ? '1 active' : '0 active'}</strong>, <span className="text-slate-400">{localSelected.length + remoteSelected.length} selected</span></span>
+              <span className="text-theme-fg-4">|</span>
+              <span>Transfers: <strong className="text-theme-accent">{progress ? '1 active' : '0 active'}</strong>, <span className="text-theme-fg-3">{localSelected.length + remoteSelected.length} selected</span></span>
             </div>
             <div className="flex items-center space-x-3 font-mono text-[10px]">
-              <span className="text-slate-500">UTF-8</span>
-              <span className="text-slate-600">|</span>
-              <span className="text-slate-400">OpenSSH</span>
+              <span className="text-theme-fg-4">UTF-8</span>
+              <span className="text-theme-fg-4">|</span>
+              <span className="text-theme-fg-3">OpenSSH</span>
             </div>
           </footer>
         </section>
@@ -1509,22 +1509,22 @@ function App() {
             }
           }}>
             <div className="flex items-center space-x-3 mb-3">
-              <div className="p-2 rounded-lg bg-blue-500/20 text-blue-400">
+              <div className="p-2 rounded-lg bg-theme-accent/20 text-theme-accent">
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
               </div>
               <div>
-                <h3 className="text-sm font-semibold text-slate-100">{authPrompt.kind === 'host-key' ? 'Verify host key' : 'Authentication required'}</h3>
+                <h3 className="text-sm font-semibold text-theme-fg-1">{authPrompt.kind === 'host-key' ? 'Verify host key' : 'Authentication required'}</h3>
               </div>
             </div>
-            <pre className="bg-app-card p-3 rounded-md text-xs font-mono text-slate-300 mb-4 border border-app-border overflow-auto max-h-40">{authPrompt.message}</pre>
+            <pre className="bg-app-card p-3 rounded-md text-xs font-mono text-theme-fg-2 mb-4 border border-app-border overflow-auto max-h-40">{authPrompt.message}</pre>
             {authPrompt.kind === 'host-key' ? (
-              <p className="text-xs text-slate-400 mb-4">Only accept this key if you recognize the host and fingerprint.</p>
+              <p className="text-xs text-theme-fg-3 mb-4">Only accept this key if you recognize the host and fingerprint.</p>
             ) : (
-              <input autoFocus className="w-full bg-app-card border border-app-border rounded-md px-3 py-1.5 text-xs font-mono text-slate-200 placeholder-slate-500 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 shadow-inner mb-4" type="password" value={answer} onChange={e => setAnswer(e.target.value)} placeholder="Password or passphrase" />
+              <input autoFocus className="w-full bg-app-card border border-app-border rounded-md px-3 py-1.5 text-xs font-mono text-theme-fg-1 placeholder-theme-fg-4 focus:border-theme-accent focus:ring-1 focus:ring-theme-accent shadow-inner mb-4" type="password" value={answer} onChange={e => setAnswer(e.target.value)} placeholder="Password or passphrase" />
             )}
             <div className="flex justify-end space-x-2 text-xs">
-              <button type="button" className="px-3.5 py-1.5 rounded-md bg-app-card hover:bg-slate-800 text-slate-300 border border-app-border" onClick={() => { void window.sftp.answerPrompt('no'); setAuthPrompt(null); }}>Cancel</button>
-              <button type="submit" className="px-3.5 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white font-medium shadow-md">{authPrompt.kind === 'host-key' ? 'Accept' : 'Continue'}</button>
+              <button type="button" className="px-3.5 py-1.5 rounded-md bg-app-card hover:bg-app-cardActive text-theme-fg-2 border border-app-border" onClick={() => { void window.sftp.answerPrompt('no'); setAuthPrompt(null); }}>Cancel</button>
+              <button type="submit" className="px-3.5 py-1.5 rounded-md bg-theme-accent hover:brightness-110 text-white font-medium shadow-md">{authPrompt.kind === 'host-key' ? 'Accept' : 'Continue'}</button>
             </div>
           </form>
         </div>
@@ -1535,7 +1535,7 @@ function App() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
           <form className="bg-app-surface border border-app-border rounded-xl shadow-2xl w-full max-w-md p-5 glow-accent" onSubmit={e => { e.preventDefault(); void submitDialog(); }}>
             <div className="flex items-center space-x-3 mb-3">
-              <div className={`p-2 rounded-lg ${dialog.kind2 === 'mkdir' ? 'bg-amber-500/20 text-amber-400' : dialog.kind2 === 'rename' ? 'bg-blue-500/20 text-blue-400' : 'bg-rose-500/20 text-rose-400'}`}>
+              <div className={`p-2 rounded-lg ${dialog.kind2 === 'mkdir' ? 'bg-theme-yellow/20 text-theme-yellow' : dialog.kind2 === 'rename' ? 'bg-theme-accent/20 text-theme-accent' : 'bg-theme-red/20 text-theme-red'}`}>
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   {dialog.kind2 === 'mkdir' && <path d="M9 13h6m-3-3v6m-9 1V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path>}
                   {dialog.kind2 === 'rename' && <path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path>}
@@ -1543,20 +1543,20 @@ function App() {
                 </svg>
               </div>
               <div>
-                <h3 className="text-sm font-semibold text-slate-100">{dialog.kind2 === 'mkdir' ? 'New remote folder' : dialog.kind2 === 'rename' ? 'Rename' : 'Delete'}</h3>
+                <h3 className="text-sm font-semibold text-theme-fg-1">{dialog.kind2 === 'mkdir' ? 'New remote folder' : dialog.kind2 === 'rename' ? 'Rename' : 'Delete'}</h3>
               </div>
             </div>
             {dialog.kind === 'remove' ? (
-              <p className="text-xs text-slate-400 mb-4">Delete {dialog.name}? This cannot be undone.</p>
+              <p className="text-xs text-theme-fg-3 mb-4">Delete {dialog.name}? This cannot be undone.</p>
             ) : (
-              <div className="bg-app-card p-3 rounded-md text-xs font-mono text-slate-300 mb-4 border border-app-border">
+              <div className="bg-app-card p-3 rounded-md text-xs font-mono text-theme-fg-2 mb-4 border border-app-border">
                 <p>{dialog.kind2 === 'mkdir' ? 'Folder name' : 'New name'} for {dialog.kind2 === 'mkdir' ? '' : dialog.name}</p>
-                <input autoFocus className="w-full bg-app-base border border-app-border rounded-md px-3 py-1.5 text-xs font-mono text-slate-200 placeholder-slate-500 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 shadow-inner mt-2" value={dialog.value} onChange={e => setDialog({ ...dialog, value: e.target.value })} onKeyDown={e => { if (e.key === 'Escape') setDialog(null); }} placeholder={dialog.kind2 === 'mkdir' ? 'Folder name' : 'New name'} />
+                <input autoFocus className="w-full bg-app-base border border-app-border rounded-md px-3 py-1.5 text-xs font-mono text-theme-fg-1 placeholder-theme-fg-4 focus:border-theme-accent focus:ring-1 focus:ring-theme-accent shadow-inner mt-2" value={dialog.value} onChange={e => setDialog({ ...dialog, value: e.target.value })} onKeyDown={e => { if (e.key === 'Escape') setDialog(null); }} placeholder={dialog.kind2 === 'mkdir' ? 'Folder name' : 'New name'} />
               </div>
             )}
             <div className="flex justify-end space-x-2 text-xs">
-              <button type="button" className="px-3.5 py-1.5 rounded-md bg-app-card hover:bg-slate-800 text-slate-300 border border-app-border" onClick={() => setDialog(null)}>Cancel</button>
-              <button type="submit" className="px-3.5 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white font-medium shadow-md">{dialog.kind === 'remove' ? 'Delete' : dialog.kind2 === 'mkdir' ? 'Create' : 'Rename'}</button>
+              <button type="button" className="px-3.5 py-1.5 rounded-md bg-app-card hover:bg-app-cardActive text-theme-fg-2 border border-app-border" onClick={() => setDialog(null)}>Cancel</button>
+              <button type="submit" className="px-3.5 py-1.5 rounded-md bg-theme-accent hover:brightness-110 text-white font-medium shadow-md">{dialog.kind === 'remove' ? 'Delete' : dialog.kind2 === 'mkdir' ? 'Create' : 'Rename'}</button>
             </div>
           </form>
         </div>
