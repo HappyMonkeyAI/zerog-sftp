@@ -149,6 +149,16 @@ function RefreshIcon({ className = 'w-3.5 h-3.5' }: { className?: string }) {
   );
 }
 
+/** Matches ZeroGTerm SFTP pane folder-plus (stroke outline). */
+function FolderPlusIcon({ className = 'w-3.5 h-3.5' }: { className?: string }) {
+  return (
+    <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4l2 2.5h7A1.5 1.5 0 0 1 19 10v7.5A1.5 1.5 0 0 1 17.5 19h-13A1.5 1.5 0 0 1 3 17.5z" />
+      <path d="M11 11v5M8.5 13.5h5" />
+    </svg>
+  );
+}
+
 function DirectoryPathBar({
   path,
   onNavigate,
@@ -574,7 +584,7 @@ function FileRowRemote({ entry, selected, onSelect, onNavigate, showHidden, view
   );
 }
 
-function PanelLocal({ listing, selected, showHidden, onSelect, onNavigate, onNavigatePath, onUp, onRefresh, onHome, homePath, viewMode, viewScale, onViewScaleChange, favouritesControl }: {
+function PanelLocal({ listing, selected, showHidden, onSelect, onNavigate, onNavigatePath, onUp, onRefresh, onNewFolder, newFolderDisabled, onHome, homePath, viewMode, viewScale, onViewScaleChange, favouritesControl }: {
   listing: Listing | null;
   selected: FileEntry[];
   showHidden: boolean;
@@ -583,6 +593,8 @@ function PanelLocal({ listing, selected, showHidden, onSelect, onNavigate, onNav
   onNavigatePath: (path: string) => void;
   onUp: () => void;
   onRefresh: () => void;
+  onNewFolder: () => void;
+  newFolderDisabled?: boolean;
   onHome: () => void;
   homePath: string;
   viewMode: ListingViewMode;
@@ -670,6 +682,9 @@ function PanelLocal({ listing, selected, showHidden, onSelect, onNavigate, onNav
           <button className="btn-pane-tool" title="Refresh local listing" onClick={onRefresh}>
             <RefreshIcon />
           </button>
+          <button className="btn-pane-tool" title="New folder in this directory" aria-label="New local folder" onClick={onNewFolder} disabled={!listing || newFolderDisabled}>
+            <FolderPlusIcon />
+          </button>
           <button className="btn-pane-tool px-1.5 py-0.5 text-[10px] disabled:opacity-40" title={homePath ? `Open ${homePath}` : 'Open home folder'} onClick={onHome} disabled={!homePath || listing?.path === homePath}>
             Home
           </button>
@@ -752,7 +767,7 @@ function PanelLocal({ listing, selected, showHidden, onSelect, onNavigate, onNav
   );
 }
 
-function PanelRemote({ listing, selected, showHidden, onSelect, onNavigate, onNavigatePath, onUp, onRefresh, viewMode, viewScale, onViewScaleChange, target, favouritesControl }: {
+function PanelRemote({ listing, selected, showHidden, onSelect, onNavigate, onNavigatePath, onUp, onRefresh, onNewFolder, newFolderDisabled, viewMode, viewScale, onViewScaleChange, target, favouritesControl }: {
   listing: Listing | null;
   selected: FileEntry[];
   showHidden: boolean;
@@ -761,6 +776,8 @@ function PanelRemote({ listing, selected, showHidden, onSelect, onNavigate, onNa
   onNavigatePath: (path: string) => void;
   onUp: () => void;
   onRefresh: () => void;
+  onNewFolder: () => void;
+  newFolderDisabled?: boolean;
   viewMode: ListingViewMode;
   viewScale: number;
   onViewScaleChange: (scale: number) => void;
@@ -837,6 +854,9 @@ function PanelRemote({ listing, selected, showHidden, onSelect, onNavigate, onNa
         <div className="flex items-center space-x-2 flex-shrink-0">
           <button className="btn-pane-tool" title="Refresh remote listing" onClick={onRefresh}>
             <RefreshIcon />
+          </button>
+          <button className="btn-pane-tool" title="New folder in this directory" aria-label="New remote folder" onClick={onNewFolder} disabled={!listing || newFolderDisabled}>
+            <FolderPlusIcon />
           </button>
           <button className="btn-pane-tool" title="Go up to parent folder" onClick={onUp} disabled={!canGoUp}>
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 10l7-7m0 0l7 7m-7-7v18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
@@ -966,7 +986,7 @@ function App() {
   const [remoteViewMode, setRemoteViewMode] = useState<ListingViewMode>('details');
   const [localViewScale, setLocalViewScale] = useState<number>(1);
   const [remoteViewScale, setRemoteViewScale] = useState<number>(1);
-  const [dialog, setDialog] = useState<{ kind: 'rename' | 'remove'; name: string; value: string; kind2: string } | null>(null);
+  const [dialog, setDialog] = useState<{ side: 'local' | 'remote'; kind: 'rename' | 'remove'; name: string; value: string; kind2: string } | null>(null);
   const [favourites, setFavourites] = useState<StoredFavouriteFile>(EMPTY_FAVOURITES);
   const [localHome, setLocalHome] = useState('');
   const [update, setUpdate] = useState<UpdateState | null>(null);
@@ -1154,27 +1174,30 @@ function App() {
     }
   }
 
-  function remoteAction(action: 'mkdir' | 'rename' | 'remove') {
+  function startMkdir(side: 'local' | 'remote') {
+    if (side === 'local' && !local) return;
+    if (side === 'remote' && (!target || !remote)) return;
+    setDialog({ side, kind: 'rename', name: '', value: '', kind2: 'mkdir' });
+  }
+
+  function remoteAction(action: 'rename' | 'remove') {
     if (!target || !remote) return;
     const selected = remoteSelected[0];
-    if (action === 'mkdir') {
-      setDialog({ kind: 'rename', name: '', value: '', kind2: 'mkdir' });
-      return;
-    }
     if (action === 'rename' && selected) {
-      setDialog({ kind: 'rename', name: selected.name, value: selected.name, kind2: 'rename' });
+      setDialog({ side: 'remote', kind: 'rename', name: selected.name, value: selected.name, kind2: 'rename' });
       return;
     }
     if (action === 'remove' && selected) {
-      setDialog({ kind: 'remove', name: selected.name, value: '', kind2: selected.kind });
+      setDialog({ side: 'remote', kind: 'remove', name: selected.name, value: '', kind2: selected.kind });
       return;
     }
   }
 
   async function submitDialog() {
-    if (!target || !remote || !dialog) return;
+    if (!dialog) return;
     const current = dialog;
     if (current.kind === 'remove') {
+      if (!target || !remote) return;
       setDialog(null);
       try {
         await window.sftp.remove(target, remote.path + '/' + current.name, current.kind2);
@@ -1194,14 +1217,25 @@ function App() {
       setDialog(null);
       try {
         if (current.kind2 === 'mkdir') {
-          await window.sftp.mkdir(target, remote.path + '/' + name);
-          setStatus(`Created ${name}`);
+          if (current.side === 'local') {
+            if (!local) return;
+            await window.sftp.mkdirLocal(localChildPath(local.path, name));
+            setStatus(`Created local folder ${name}`);
+            await refreshLocal();
+          } else {
+            if (!target || !remote) return;
+            await window.sftp.mkdir(target, remote.path + '/' + name);
+            setStatus(`Created remote folder ${name}`);
+            await refreshRemote();
+            setRemoteSelected([]);
+          }
         } else {
+          if (!target || !remote) return;
           await window.sftp.rename(target, remote.path + '/' + current.name, remote.path + '/' + name);
           setStatus(`Renamed ${current.name}`);
+          await refreshRemote();
+          setRemoteSelected([]);
         }
-        await refreshRemote();
-        setRemoteSelected([]);
       } catch (e) {
         fail(e);
       }
@@ -1316,10 +1350,6 @@ function App() {
               <span>← Download selected</span>
             </button>
             <div className="h-4 w-[1px] bg-app-cardActive mx-1"></div>
-            <button className="flex items-center space-x-1 px-2.5 py-1 bg-app-card hover:bg-app-cardActive text-theme-fg-2 border border-app-border rounded transition-colors" onClick={() => void remoteAction('mkdir')} disabled={!remote || busy || !!progress}>
-              <svg className="w-3.5 h-3.5 text-theme-yellow" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 13h6m-3-3v6m-9 1V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
-              <span>New remote folder</span>
-            </button>
             <button className="flex items-center space-x-1 px-2.5 py-1 bg-app-card hover:bg-app-cardActive text-theme-fg-2 border border-app-border rounded transition-colors" onClick={() => void remoteAction('rename')} disabled={remoteSelected.length !== 1 || busy || !!progress}>
               <svg className="w-3.5 h-3.5 text-theme-fg-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
               <span>Rename</span>
@@ -1419,6 +1449,8 @@ function App() {
             onNavigatePath={path => void localGo(path)}
             onUp={() => void localUp()}
             onRefresh={() => void refreshLocal()}
+            onNewFolder={() => startMkdir('local')}
+            newFolderDisabled={busy || !!progress}
             onHome={() => { if (localHome) void localGo(localHome); }}
             homePath={localHome}
             viewMode={localViewMode}
@@ -1456,6 +1488,8 @@ function App() {
             onNavigatePath={path => void remoteGo(path)}
             onUp={() => void remoteUp()}
             onRefresh={() => void refreshRemote()}
+            onNewFolder={() => startMkdir('remote')}
+            newFolderDisabled={!remote || busy || !!progress}
             viewMode={remoteViewMode}
             viewScale={remoteViewScale}
             onViewScaleChange={setRemoteViewScale}
@@ -1537,13 +1571,13 @@ function App() {
             <div className="flex items-center space-x-3 mb-3">
               <div className={`p-2 rounded-lg ${dialog.kind2 === 'mkdir' ? 'bg-theme-yellow/20 text-theme-yellow' : dialog.kind2 === 'rename' ? 'bg-theme-accent/20 text-theme-accent' : 'bg-theme-red/20 text-theme-red'}`}>
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  {dialog.kind2 === 'mkdir' && <path d="M9 13h6m-3-3v6m-9 1V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path>}
+                  {dialog.kind2 === 'mkdir' && <><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4l2 2.5h7A1.5 1.5 0 0 1 19 10v7.5A1.5 1.5 0 0 1 17.5 19h-13A1.5 1.5 0 0 1 3 17.5z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" /><path d="M11 11v5M8.5 13.5h5" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" /></>}
                   {dialog.kind2 === 'rename' && <path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path>}
                   {dialog.kind === 'remove' && <path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path>}
                 </svg>
               </div>
               <div>
-                <h3 className="text-sm font-semibold text-theme-fg-1">{dialog.kind2 === 'mkdir' ? 'New remote folder' : dialog.kind2 === 'rename' ? 'Rename' : 'Delete'}</h3>
+                <h3 className="text-sm font-semibold text-theme-fg-1">{dialog.kind2 === 'mkdir' ? (dialog.side === 'local' ? 'New local folder' : 'New remote folder') : dialog.kind2 === 'rename' ? 'Rename' : 'Delete'}</h3>
               </div>
             </div>
             {dialog.kind === 'remove' ? (
