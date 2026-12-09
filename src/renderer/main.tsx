@@ -9,6 +9,9 @@ import { localBreadcrumbs, localChildPath, localParentPath } from '../shared/loc
 import { UpdateControl } from './update-control.js';
 import { UpdatePrompt } from './update-prompt.js';
 import { loadStoredUpdateSettings, storeUpdateSettings, type UpdateSettings } from './update-settings.js';
+import { ThemeControl } from './theme-control.js';
+import { applyThemeToDocument, loadStoredTheme, storeTheme } from './theme-settings.js';
+import type { Theme } from './themes.js';
 import './styles.css';
 
 const THUMB_EXTENSIONS = new Set(['jpg','jpeg','png','gif','webp','bmp','ico']);
@@ -970,7 +973,17 @@ function App() {
   const [dismissedUpdate, setDismissedUpdate] = useState<string | null>(null);
   const [updateAsked, setUpdateAsked] = useState(false);
   const [updateSettings, setUpdateSettings] = useState<UpdateSettings>(() => loadStoredUpdateSettings());
+  const [theme, setTheme] = useState<Theme>(() => {
+    const stored = loadStoredTheme();
+    applyThemeToDocument(stored);
+    return stored;
+  });
   const startupCheckDone = useRef(false);
+
+  useEffect(() => {
+    applyThemeToDocument(theme);
+    storeTheme(theme);
+  }, [theme]);
 
   useEffect(() => {
     void window.sftp.listProfiles().then(items => {
@@ -1220,9 +1233,9 @@ function App() {
   const updatePromptOpen = shouldPrompt(update, updateSettings.skippedVersion, dismissedUpdate, updateAsked);
 
   return (
-    <div className="bg-app-base text-slate-200 font-sans antialiased h-screen flex flex-col overflow-hidden">
+    <div className="bg-app-base text-theme-fg-1 font-sans antialiased h-screen flex flex-col overflow-hidden">
       {/* Window Title Bar */}
-      <header className="h-9 bg-[#080b12] border-b border-app-border/80 flex items-center justify-between px-3 select-none flex-shrink-0 z-40" data-purpose="desktop-titlebar">
+      <header className="h-9 bg-app-surface border-b border-app-border/80 flex items-center justify-between px-3 select-none flex-shrink-0 z-40" data-purpose="desktop-titlebar">
         <div className="flex items-center space-x-3">
           <div className="flex items-center space-x-2">
             <svg className="w-4 h-4 text-blue-500 fill-current" viewBox="0 0 24 24">
@@ -1238,7 +1251,8 @@ function App() {
             <span className="text-slate-400">{busy ? 'Connecting...' : 'Ready'}</span>
           </div>
         </div>
-        <div className="flex items-center -mr-3 text-slate-400 h-full">
+        <div className="flex items-center -mr-3 text-theme-fg-3 h-full">
+          <ThemeControl theme={theme} onThemeChange={setTheme} />
           <UpdateControl
             state={update}
             checkOnStartup={updateSettings.checkOnStartup}

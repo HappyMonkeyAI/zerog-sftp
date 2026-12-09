@@ -9,17 +9,29 @@ export default {
     extend: {
       colors: {
         app: {
-          base: '#090d16',
-          surface: '#0f172a',
-          card: '#151e32',
-          cardActive: '#1c2842',
-          border: '#23324d',
-          borderSubtle: '#1b273d',
-          accent: '#3b82f6',
-          accentHover: '#2563eb',
-          textMuted: '#94a3b8',
-          rowHover: '#172238',
-          selected: '#1e335a',
+          base: 'var(--surface-0)',
+          surface: 'var(--surface-1)',
+          card: 'var(--surface-2)',
+          cardActive: 'var(--surface-3)',
+          border: 'var(--line-2)',
+          borderSubtle: 'var(--line-1)',
+          accent: 'var(--blue)',
+          accentHover: 'var(--blue)',
+          textMuted: 'var(--text-2)',
+          rowHover: 'var(--app-row-hover)',
+          selected: 'var(--app-selected)',
+        },
+        theme: {
+          fg: {
+            1: 'var(--text-1)',
+            2: 'var(--text-2)',
+            3: 'var(--text-3)',
+            4: 'var(--text-4)',
+          },
+          line: 'var(--line-2)',
+          accent: 'var(--blue)',
+          green: 'var(--green)',
+          red: 'var(--red)',
         }
       },
       fontFamily: {
